@@ -5,7 +5,7 @@
   const periods = window.MABANEE_DATA?.periods || [];
   const initialQuery = new URLSearchParams(location.search);
   const requested = initialQuery.get("lang");
-  const desktop = initialQuery.get("desktop") === "1";
+  const desktop = initialQuery.get("desktop") === "1" || Boolean(window.webkit?.messageHandlers?.atlasCopy);
   const canonical = "https://mubalshammari.github.io/kuwait-company-atlas/";
   const years = [...new Set(periods.map((p) => p.endDate.slice(0, 4)))];
   let saved;

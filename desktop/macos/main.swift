@@ -26,13 +26,58 @@ private func finishSmoke(_ success: Bool, _ message: String) -> Never {
     exit(success ? EXIT_SUCCESS : EXIT_FAILURE)
 }
 
+/// WebKit requests fixed app assets from this bundle, including fonts and the photo.
+/// The browser process never needs filesystem access to the application's location.
+final class BundledSite: NSObject, WKURLSchemeHandler {
+    static let entry = URL(string: "atlas://app/index.html")!
+    let root: URL
+
+    init(root: URL) {
+        self.root = root.resolvingSymlinksInPath().standardizedFileURL
+    }
+
+    func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+        guard let url = task.request.url, url.scheme == "atlas", url.host == "app" else {
+            task.didFailWithError(URLError(.badURL))
+            return
+        }
+        let path = String(url.path.drop(while: { $0 == "/" }))
+        let file = root.appendingPathComponent(path).resolvingSymlinksInPath().standardizedFileURL
+        guard file.path.hasPrefix(root.path + "/") else {
+            task.didFailWithError(URLError(.noPermissionsToReadFile))
+            return
+        }
+        let types = ["html": "text/html", "css": "text/css", "js": "application/javascript",
+                     "jpg": "image/jpeg", "svg": "image/svg+xml", "woff2": "font/woff2"]
+        guard let mime = types[file.pathExtension.lowercased()] else {
+            task.didFailWithError(URLError(.unsupportedURL))
+            return
+        }
+        do {
+            let bytes = try Data(contentsOf: file)
+            smokeStage("Serving " + path)
+            let response = URLResponse(url: url, mimeType: mime, expectedContentLength: bytes.count,
+                                       textEncodingName: ["html", "css", "js", "svg"].contains(file.pathExtension)
+                                            ? "utf-8" : nil)
+            task.didReceive(response)
+            task.didReceive(bytes)
+            task.didFinish()
+        } catch { task.didFailWithError(error) }
+    }
+
+    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {
+        // start completes synchronously; there is no outstanding file read to cancel.
+    }
+}
+
 final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate,
     WKScriptMessageHandlerWithReply {
     private let name = "Kuwait Company Atlas"
     private let isSmokeTest = smokeFlag != nil
     private var window: NSWindow!
     private var report: WKWebView!
-    private var entryURL: URL!
+    private var navigation: WKNavigation?
+    private var bundledSite: BundledSite!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         smokeStage("Application delegate started")
@@ -41,14 +86,15 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
             return
         }
         let site = resources.appendingPathComponent("Site", isDirectory: true)
-        entryURL = site.appendingPathComponent("index.html")
-        guard FileManager.default.fileExists(atPath: entryURL.path) else {
+        guard FileManager.default.fileExists(atPath: site.appendingPathComponent("index.html").path) else {
             fail("The dashboard is missing from this copy of the app.")
             return
         }
 
         let configuration = WKWebViewConfiguration()
         if isSmokeTest { configuration.websiteDataStore = .nonPersistent() }
+        bundledSite = BundledSite(root: site)
+        configuration.setURLSchemeHandler(bundledSite, forURLScheme: "atlas")
         configuration.userContentController.addScriptMessageHandler(
             self, contentWorld: .page, name: "atlasCopy"
         )
@@ -72,10 +118,12 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
         window.makeKeyAndOrderFront(nil)
         if !isSmokeTest { NSApp.activate(ignoringOtherApps: true) }
 
-        var components = URLComponents(url: entryURL, resolvingAgainstBaseURL: false)!
-        components.queryItems = [URLQueryItem(name: "desktop", value: "1")]
-        smokeStage("Loading bundled index.html")
-        report.loadFileURL(components.url!, allowingReadAccessTo: site)
+        // Let AppKit finish launching before WebKit creates its auxiliary processes.
+        DispatchQueue.main.async {
+            smokeStage("Requesting " + BundledSite.entry.absoluteString)
+            self.navigation = self.report.load(URLRequest(url: BundledSite.entry))
+            smokeStage("WKWebView.load returned " + (self.navigation == nil ? "nil" : "a navigation"))
+        }
     }
 
     private func makeMenu() {
@@ -113,8 +161,8 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     private func isBundledPage(_ url: URL?) -> Bool {
-        guard let url, url.isFileURL else { return false }
-        return url.resolvingSymlinksInPath().standardizedFileURL.path == entryURL.resolvingSymlinksInPath().standardizedFileURL.path
+        guard let url else { return false }
+        return url.scheme == "atlas" && url.host == "app" && url.path == "/index.html"
     }
 
     private func externalTarget(for action: WKNavigationAction) -> URL? {
@@ -127,8 +175,14 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        if isSmokeTest { smokeStage("Navigation policy: " + (action.request.url?.absoluteString ?? "(no URL)")) }
-        if isBundledPage(action.request.url), action.targetFrame?.isMainFrame == true {
+        smokeStage("Navigation policy " + (action.request.url?.absoluteString ?? "(no URL)") +
+                   " target: " + String(describing: action.targetFrame?.isMainFrame))
+        let mainTarget = action.targetFrame?.isMainFrame == true || (action.targetFrame == nil && action.navigationType == .other)
+        if isBundledPage(action.request.url) && mainTarget {
+            smokeStage("Allowed dashboard navigation")
+            decisionHandler(.allow)
+        } else if action.request.url?.absoluteString == "about:blank" && action.navigationType == .other {
+            smokeStage("Allowed initial empty document")
             decisionHandler(.allow)
         } else if let url = externalTarget(for: action) {
             if action.targetFrame == nil {
@@ -139,6 +193,7 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
                 NSWorkspace.shared.open(url)
             }
         } else {
+            smokeStage("Blocked navigation")
             decisionHandler(.cancel)
         }
     }
@@ -168,11 +223,29 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
         }
     }
 
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        smokeStage("Started provisional navigation")
+    }
+
+    func webView(_ webView: WKWebView, didReceiveServerRedirectForProvisionalNavigation navigation: WKNavigation!) {
+        smokeStage("Provisional redirect: " + (webView.url?.absoluteString ?? "(no URL)"))
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        smokeStage("Committed " + (webView.url?.absoluteString ?? "(no URL)"))
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        fail("The WebKit content process terminated.")
+    }
+
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        smokeStage("Navigation error: " + String(describing: error))
         if (error as NSError).code != NSURLErrorCancelled { fail(error.localizedDescription) }
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        smokeStage("Navigation error: " + String(describing: error))
         if (error as NSError).code != NSURLErrorCancelled { fail(error.localizedDescription) }
     }
 
@@ -194,7 +267,7 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
         let smoke = """
         (() => {
             const byId = id => document.getElementById(id);
-            if (new URL(location.href).searchParams.get('desktop') !== '1') return 'Missing desktop mode';
+            if (!window.webkit?.messageHandlers?.atlasCopy || !byId('downloads').hidden) return 'Missing desktop mode';
             if (!byId('propertyImage').naturalWidth || !byId('heroValue').innerText.trim()) return 'Missing assets or data';
             if (byId('period').options.length < 2) return 'Missing comparison periods';
             const before = document.documentElement.lang;
