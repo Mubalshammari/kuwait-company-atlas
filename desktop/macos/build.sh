@@ -49,7 +49,9 @@ xcrun lipo "$binary" -verify_arch arm64 x86_64
 /usr/bin/codesign --verify --strict --verbose=2 "$bundle"
 
 if [[ "${ATLAS_SMOKE_TEST:-0}" == 1 ]]; then
-  "$binary" --smoke-test
+  # Launch the signed .app the same way Finder does. LaunchServices may exit 0
+  # even when the child failed, so accept only the WebKit-generated PASS.
+  python3 "$scripts/smoke.py" "$bundle" "$work"
 fi
 
 archive="Kuwait-Company-Atlas-macOS-universal.zip"

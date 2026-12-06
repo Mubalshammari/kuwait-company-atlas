@@ -2,15 +2,40 @@ import AppKit
 import Foundation
 import WebKit
 
+// LaunchServices apps have their own standard streams. The build harness also
+// receives an atomic result file, independent of the app's exit status.
+private let smokeFlag = CommandLine.arguments.firstIndex(of: "--smoke-test")
+private let smokeResult: URL? = smokeFlag.flatMap { i in
+    guard CommandLine.arguments.indices.contains(i + 1) else { return nil }
+    return URL(fileURLWithPath: CommandLine.arguments[i + 1])
+}
+
+private func smokeStage(_ message: String) {
+    if smokeFlag != nil {
+        FileHandle.standardError.write(Data(("[atlas-smoke] " + message + "\n").utf8))
+    }
+}
+
+private func finishSmoke(_ success: Bool, _ message: String) -> Never {
+    smokeStage(message)
+    let outcome = (success ? "PASS " : "FAIL ") + message + "\n"
+    if let file = smokeResult {
+        do { try outcome.write(to: file, atomically: true, encoding: .utf8) }
+        catch { smokeStage("Could not write the test result: " + error.localizedDescription); exit(EXIT_FAILURE) }
+    }
+    exit(success ? EXIT_SUCCESS : EXIT_FAILURE)
+}
+
 final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate,
     WKScriptMessageHandlerWithReply {
     private let name = "Kuwait Company Atlas"
-    private let isSmokeTest = CommandLine.arguments.contains("--smoke-test")
+    private let isSmokeTest = smokeFlag != nil
     private var window: NSWindow!
     private var report: WKWebView!
     private var entryURL: URL!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        smokeStage("Application delegate started")
         guard let resources = Bundle.main.resourceURL else {
             fail("The dashboard resources could not be found.")
             return
@@ -27,6 +52,7 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
         configuration.userContentController.addScriptMessageHandler(
             self, contentWorld: .page, name: "atlasCopy"
         )
+        smokeStage("Creating WebKit view")
         report = WKWebView(frame: .zero, configuration: configuration)
         report.navigationDelegate = self
         report.uiDelegate = self
@@ -48,13 +74,8 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
 
         var components = URLComponents(url: entryURL, resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: "desktop", value: "1")]
+        smokeStage("Loading bundled index.html")
         report.loadFileURL(components.url!, allowingReadAccessTo: site)
-
-        if isSmokeTest {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 45) {
-                self.fail("Timed out while testing the packaged dashboard.")
-            }
-        }
     }
 
     private func makeMenu() {
@@ -93,7 +114,7 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
 
     private func isBundledPage(_ url: URL?) -> Bool {
         guard let url, url.isFileURL else { return false }
-        return url.standardizedFileURL.path == entryURL.standardizedFileURL.path
+        return url.resolvingSymlinksInPath().standardizedFileURL.path == entryURL.resolvingSymlinksInPath().standardizedFileURL.path
     }
 
     private func externalTarget(for action: WKNavigationAction) -> URL? {
@@ -106,6 +127,7 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if isSmokeTest { smokeStage("Navigation policy: " + (action.request.url?.absoluteString ?? "(no URL)")) }
         if isBundledPage(action.request.url), action.targetFrame?.isMainFrame == true {
             decisionHandler(.allow)
         } else if let url = externalTarget(for: action) {
@@ -156,8 +178,7 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
 
     private func fail(_ description: String) {
         if isSmokeTest {
-            FileHandle.standardError.write(Data(("Atlas smoke check: " + description + "\n").utf8))
-            exit(EXIT_FAILURE)
+            finishSmoke(false, description)
         }
         let alert = NSAlert()
         alert.messageText = "Unable to open the dashboard"
@@ -168,6 +189,7 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard isSmokeTest else { return }
+        smokeStage("Page loaded; exercising local dashboard")
         // Exercise the shipping JS, bundled image, dashboard controls and WebKit dialog.
         let smoke = """
         (() => {
@@ -189,14 +211,25 @@ final class AtlasApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKU
                 self.fail(error?.localizedDescription ?? (value as? String ?? "Unexpected result."))
                 return
             }
-            FileHandle.standardOutput.write(Data("Mac offline WebKit smoke check passed.\n".utf8))
-            exit(EXIT_SUCCESS)
+            finishSmoke(true, "Mac offline WebKit smoke check passed.")
         }
     }
 }
 
+smokeStage("Process launched")
+if let result = smokeResult {
+    try? String(ProcessInfo.processInfo.processIdentifier).write(
+        to: result.appendingPathExtension("pid"), atomically: true, encoding: .utf8
+    )
+    DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 60) {
+        finishSmoke(false, "WebKit smoke check exceeded 60 seconds.")
+    }
+}
 let app = NSApplication.shared
 let delegate = AtlasApp()
 app.setActivationPolicy(.regular)
-app.delegate = delegate
-app.run()
+withExtendedLifetime(delegate) {
+    app.delegate = delegate
+    smokeStage("Starting AppKit event loop")
+    app.run()
+}
