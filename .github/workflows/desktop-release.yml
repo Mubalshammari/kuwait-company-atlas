@@ -1,0 +1,84 @@
+name: Build and release desktop apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - desktop/VERSION
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and verify Windows app
+        shell: pwsh
+        run: ./desktop/windows/build.ps1 -OutputDirectory "$PWD/dist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: dist/Kuwait-Company-Atlas-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 3
+
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and smoke-test universal macOS app
+        env:
+          ATLAS_SMOKE_TEST: "1"
+        run: bash desktop/macos/build.sh "$PWD/dist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-universal
+          path: dist/Kuwait-Company-Atlas-macOS-universal.zip
+          if-no-files-found: error
+          retention-days: 3
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish both ZIPs and their checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(cat desktop/VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          files=(Kuwait-Company-Atlas-Windows-x64.zip Kuwait-Company-Atlas-macOS-universal.zip)
+          for file in "${files[@]}"; do
+            unzip -tq "dist/$file"
+          done
+          (cd dist && sha256sum "${files[@]}" > SHA256SUMS.txt)
+          gh release create "$tag" "dist/${files[0]}" "dist/${files[1]}" dist/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Kuwait Company Atlas $version" --notes-file desktop/RELEASE-NOTES.md
