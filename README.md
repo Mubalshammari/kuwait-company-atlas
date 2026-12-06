@@ -4,6 +4,8 @@ An independent, bilingual dashboard for **The Avenues Kuwait**, a shopping centr
 
 **[افتح الداشبورد بالعربي](https://mubalshammari.github.io/kuwait-company-atlas/?lang=ar) · [Open the dashboard in English](https://mubalshammari.github.io/kuwait-company-atlas/?lang=en)**
 
+**Desktop downloads** · [Windows x64 ZIP](https://github.com/Mubalshammari/kuwait-company-atlas/releases/latest/download/Kuwait-Company-Atlas-Windows-x64.zip) · [macOS universal ZIP](https://github.com/Mubalshammari/kuwait-company-atlas/releases/latest/download/Kuwait-Company-Atlas-macOS-universal.zip) · [Release notes and SHA-256 checksums](https://github.com/Mubalshammari/kuwait-company-atlas/releases/latest)
+
 [![Arabic desktop dashboard showing occupancy, a photograph of The Avenues Kuwait, the trend chart and the reporting-period controls](docs/screenshots/desktop.webp)](https://mubalshammari.github.io/kuwait-company-atlas/?lang=ar)
 
 ## A question to try
@@ -13,9 +15,20 @@ An independent, bilingual dashboard for **The Avenues Kuwait**, a shopping centr
 | View | What you can do |
 | --- | --- |
 | Overview | Select a reporting period to read the occupancy rate, gross leasable area and reported unit count. Open the property details from the photo. |
-| Occupancy trend | Select a point to inspect the reporting period and follow its link to Mabanee’s presentation. |
-| Period comparison | Pick two dates to see the reported values side by side and the difference between them. |
+| Occupancy trend | Filter the occupancy chart to 2025, 2026 or the full series. Select a point to inspect the reporting period and open its source. |
+| Period comparison | Pick two dates to see the reported values and the difference. Copy a link that reopens the same language, reporting period, year filter and comparison. |
 | Meeting view | Present the selected period, key figures and occupancy history on a single screen. |
+
+## Use the desktop apps
+
+Both downloads include the dashboard data, photograph and fonts. Explore the figures offline, then use an internet connection to open a linked investor presentation or share the comparison with someone else.
+
+| Platform | Get started |
+| --- | --- |
+| Windows 10/11 x64 | Extract the entire ZIP, then open **Kuwait Company Atlas.exe** inside the extracted folder. Keep its supporting files together. Requires .NET Framework 4.8 and [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). |
+| macOS 13+ · Intel and Apple Silicon | Unzip the download, drag **Kuwait Company Atlas.app** into Applications, and open it from there. |
+
+This release has no commercial publisher signature on Windows. The macOS app is ad-hoc signed and has no Apple notarization. System security settings can affect whether a downloaded app opens. The public web version offers the same dashboard. [Apple’s guide to downloaded apps](https://support.apple.com/en-us/102445)
 
 ### Meeting view
 
@@ -33,6 +46,8 @@ The figures, chart and comparison controls reflow for smaller screens. Arabic an
 ## بالعربي
 
 تعرض اللوحة أداء **الأفنيوز الكويت** من إفصاحات شركة المباني. اختر فترة لعرض نسبة الإشغال والمساحة التأجيرية وعدد الوحدات المعلن، أو قارن فترتين وافتح صفحة المصدر للتأكد من الرقم. تقدر تستخدم **وضع الاجتماع** لعرض النتائج مباشرة على شاشة كبيرة.
+
+نسختا ويندوز وماك تتضمنان الأرقام والصورة والخطوط وتعملان دون إنترنت. من الموقع، اختر **تحميل لويندوز** أو **تحميل للماك**. ومن داخل أي نسخة، انسخ رابط المقارنة لإرسال نفس الفترتين واللغة إلى زميل.
 
 للتجربة، قارن الربع الأول والثاني من ٢٠٢٦، ثم اختَر الربع الثالث. يوضح الرسم متى ارتفع الإشغال ومتى استقر.
 
@@ -52,5 +67,7 @@ python3 -m http.server 8000
 ```
 
 Open `http://localhost:8000`. The interface uses HTML, CSS and vanilla JavaScript. The data, fonts and photograph are served with the site. GitHub Pages publishes the static files from the root of the main branch.
+
+The desktop hosts use Windows Forms with WebView2 on Windows and AppKit with WKWebView on macOS. The [desktop release workflow](.github/workflows/desktop-release.yml) builds on both operating systems, launches the packaged dashboard for a smoke test, and publishes the two ZIPs together with their checksums.
 
 Built by [Mubarak Alshammari](https://github.com/Mubalshammari) as an independent portfolio project. Interior photograph by Thunayan Almazyad, available under CC BY-SA 4.0. [Photo details](assets/PHOTO-CREDIT.md) · [Font license](assets/fonts/OFL.txt)

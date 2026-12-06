@@ -3,7 +3,11 @@
 
   const byId = (id) => document.getElementById(id);
   const periods = window.MABANEE_DATA?.periods || [];
-  const requested = new URLSearchParams(location.search).get("lang");
+  const initialQuery = new URLSearchParams(location.search);
+  const requested = initialQuery.get("lang");
+  const desktop = initialQuery.get("desktop") === "1";
+  const canonical = "https://mubalshammari.github.io/kuwait-company-atlas/";
+  const years = [...new Set(periods.map((p) => p.endDate.slice(0, 4)))];
   let saved;
   try {
     saved = localStorage.getItem("kuwait-atlas-language");
@@ -13,7 +17,15 @@
     : saved === "en"
       ? "en"
       : "ar";
-  let active = periods.length - 1;
+  function indexFromQuery(key, fallback) {
+    const index = periods.findIndex((p) => p.id === initialQuery.get(key));
+    return index >= 0 ? index : fallback;
+  }
+  const requestedYear = initialQuery.get("year");
+  const requestedYearEnd = years.includes(requestedYear)
+    ? periods.map((p) => p.endDate.slice(0, 4)).lastIndexOf(requestedYear)
+    : periods.length - 1;
+  let active = indexFromQuery("period", requestedYearEnd);
   const latestYear = periods[active]?.endDate.slice(0, 4);
   const firstInYear = periods.findIndex(
     (period) => period.endDate.slice(0, 4) === latestYear,
@@ -22,11 +34,27 @@
     firstInYear >= 0 && firstInYear < active
       ? firstInYear
       : Math.max(0, active - 1);
-  let second = active;
+  first = indexFromQuery("from", first);
+  let second = indexFromQuery("to", active);
+  let year =
+    years.includes(requestedYear) && requestedYear === latestYear
+      ? requestedYear
+      : "all";
   const dictionary = {
     ar: {
       brand: "شركات الكويت بالأرقام",
       navOverview: "نظرة عامة",
+      navDownloads: "تحميل التطبيق",
+      allYears: "كل الفترات",
+      filterYear: "تصفية الرسم حسب السنة",
+      share: "نسخ رابط المقارنة",
+      copied: "تم نسخ الرابط",
+      copyManually: "انسخ رابط المقارنة من هذا الحقل",
+      downloadHeading: "تطبيق سطح المكتب",
+      downloadIntro:
+        "احتفظ بنسخة على جهازك لعرض الأرقام ومقارنتها دون اتصال. تحتاج إلى الإنترنت لفتح التقارير الأصلية.",
+      downloadWindows: "تحميل لويندوز",
+      downloadMac: "تحميل للماك",
       navAnalysis: "تحليل الأداء",
       navSources: "المصادر",
       kicker: "المباني / العقار التجاري",
@@ -102,6 +130,17 @@
     en: {
       brand: "Kuwait Company Atlas",
       navOverview: "Overview",
+      navDownloads: "Desktop app",
+      allYears: "All periods",
+      filterYear: "Filter chart by year",
+      share: "Copy comparison link",
+      copied: "Link copied",
+      copyManually: "Copy the comparison link from this field",
+      downloadHeading: "Desktop app",
+      downloadIntro:
+        "Keep a copy on your computer to review and compare figures offline. Open the original reports when you’re online.",
+      downloadWindows: "Download for Windows",
+      downloadMac: "Download for Mac",
       navAnalysis: "Performance",
       navSources: "Sources",
       kicker: "Mabanee / Commercial real estate",
@@ -289,8 +328,8 @@
     ];
     byId("comparison").innerHTML =
       "<table><thead><tr>" +
-      ["metric", "first", "second", "difference"]
-        .map((k) => '<th scope="col">' + t(k) + "</th>")
+      [t("metric"), label(a, true), label(b, true), t("difference")]
+        .map((heading) => '<th scope="col">' + esc(heading) + "</th>")
         .join("") +
       "</tr></thead><tbody>" +
       rows
@@ -357,226 +396,192 @@
       num(periods.length) +
       ")";
   }
+  const yearOf = (period) => period.endDate.slice(0, 4);
+  const visiblePeriods = () =>
+    periods
+      .map((period, index) => ({ period, index }))
+      .filter(({ period }) => year === "all" || yearOf(period) === year);
+
+  function renderYears() {
+    const group = byId("yearFilter");
+    group.setAttribute("aria-label", t("filterYear"));
+    group.replaceChildren(
+      ...["all", ...years].map((value) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.year = value;
+        button.textContent =
+          value === "all" ? t("allYears") : yearFormatter(value);
+        button.setAttribute("aria-pressed", String(value === year));
+        return button;
+      }),
+    );
+    const items = visiblePeriods();
+    const start = items[0]?.period;
+    const end = items.at(-1)?.period;
+    byId("chartRange").textContent = start && end ? chartDates(start, end) : "";
+  }
+
+  function yearFormatter(value) {
+    return new Intl.NumberFormat(ar() ? "ar-KW-u-nu-arab" : "en-GB", {
+      useGrouping: false,
+    }).format(Number(value));
+  }
+  function chartDates(firstPeriod, lastPeriod) {
+    const fmt = new Intl.DateTimeFormat(ar() ? "ar-KW-u-nu-arab" : "en-GB", {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    const format = (p) => fmt.format(new Date(p.endDate + "T00:00:00Z"));
+    return format(firstPeriod) + " – " + format(lastPeriod);
+  }
+
   function drawChart(host, interactive) {
     const width = Math.max(
-        260,
-        Math.round(host.getBoundingClientRect().width || 540),
-      ),
-      height = 156;
-    const vals = periods.map((p) => p.occupancy).filter(Number.isFinite);
-    if (!vals.length) {
+      240,
+      Math.round(host.getBoundingClientRect().width || 540),
+    );
+    const entries = visiblePeriods();
+    const values = periods.map((p) => p.occupancy).filter(Number.isFinite);
+    if (
+      !values.length ||
+      !entries.some(({ period }) => Number.isFinite(period.occupancy))
+    ) {
       host.innerHTML = '<p class="empty">' + t("unavailable") + "</p>";
       return;
     }
-    const low = Math.max(0, Math.floor(Math.min(...vals)) - 1),
-      high = Math.min(100, Math.ceil(Math.max(...vals)) + 1);
-    const left = 35,
+    const low = Math.max(0, Math.floor(Math.min(...values)) - 1);
+    const high = Math.min(100, Math.ceil(Math.max(...values)) + 1);
+    const span = Math.max(1, high - low);
+    const left = 37,
       right = 20,
-      top = 16,
-      bottom = 113,
-      span = Math.max(1, high - low);
-    const dates = periods.map((p) => Date.parse(p.endDate + "T00:00:00Z"));
-    const x = (i) =>
+      top = 17,
+      bottom = 125,
+      height = 174;
+    const dates = entries.map(({ period }) =>
+      Date.parse(period.endDate + "T00:00:00Z"),
+    );
+    const elapsed = dates.at(-1) - dates[0];
+    const xAt = (i) =>
       left +
       (width - left - right) *
-        (dates.length === 1
-          ? 0.5
-          : (dates[i] - dates[0]) / (dates[dates.length - 1] - dates[0] || 1));
-    const y = (n) => bottom - ((bottom - top) * (n - low)) / span;
-    const coords = periods.map((p, i) =>
-      p.occupancy == null ? null : [x(i), y(p.occupancy)],
-    );
+        (elapsed ? (dates[i] - dates[0]) / elapsed : 0.5);
+    const yAt = (value) => bottom - ((bottom - top) * (value - low)) / span;
     const ticks =
       high - low <= 4
         ? Array.from({ length: high - low + 1 }, (_, i) => high - i)
         : [...new Set([high, Math.round((high + low) / 2), low])];
     const grid = ticks
       .map(
-        (tick) =>
-          '<line x1="' +
-          left +
-          '" y1="' +
-          y(tick) +
-          '" x2="' +
-          (width - right) +
-          '" y2="' +
-          y(tick) +
-          '" stroke="#dce3de" stroke-dasharray="3 4"/><text x="' +
-          (left - 6) +
-          '" y="' +
-          (y(tick) + 4) +
-          '" text-anchor="end" font-size="10" fill="#526261">' +
-          percentage(tick) +
-          "</text>",
+        (
+          tick,
+        ) => `<line x1="${left}" y1="${yAt(tick)}" x2="${width - right}" y2="${yAt(tick)}" stroke="#dce3de" stroke-dasharray="3 4"/>
+      <text x="${left - 6}" y="${yAt(tick) + 4}" text-anchor="end" font-size="11" fill="#526261">${percentage(tick)}</text>`,
       )
       .join("");
+
     const segments = [];
+    const points = new Map();
     let segment = [];
-    coords.forEach((c) => {
-      if (c) segment.push(c);
-      else if (segment.length) {
+    entries.forEach(({ period, index }, i) => {
+      if (Number.isFinite(period.occupancy)) {
+        const point = [xAt(i), yAt(period.occupancy)];
+        segment.push(point);
+        points.set(index, point);
+      } else if (segment.length) {
         segments.push(segment);
         segment = [];
       }
     });
     if (segment.length) segments.push(segment);
     const lines = segments
-      .map((points) => {
-        const start = points[0],
-          end = points[points.length - 1],
-          path = points.map((c) => c.join(",")).join(" ");
-        return (
-          '<polygon points="' +
-          start[0] +
-          "," +
-          bottom +
-          " " +
-          path +
-          " " +
-          end[0] +
-          "," +
-          bottom +
-          '" fill="#e5eeea" opacity=".82"/><polyline points="' +
-          path +
-          '" fill="none" stroke="#427b73" stroke-width="2.7" stroke-linejoin="round"/>'
-        );
+      .map((line) => {
+        const path = line.map(([x, y]) => `${x},${y}`).join(" ");
+        return `<polygon points="${line[0][0]},${bottom} ${path} ${line.at(-1)[0]},${bottom}" fill="#e5eeea" opacity=".82"/>
+        <polyline points="${path}" fill="none" stroke="#427b73" stroke-width="2.7" stroke-linejoin="round"/>`;
       })
       .join("");
-    const dots = periods
-      .map((p, i) => {
-        const xp = x(i),
-          year = p.endDate.slice(0, 4),
-          period = p.id.split("-")[1];
-        const ending =
-          period === "FY"
+    const dots = entries
+      .map(({ period, index }, i) => {
+        const x = xAt(i);
+        const periodKey = period.id.split("-")[1];
+        const quarter =
+          periodKey === "FY"
             ? ar()
               ? "سنوي"
               : "FY"
             : ar()
-              ? "ر" + num(Number(period.slice(1)))
-              : period;
-        const axis =
-          '<text x="' +
-          xp +
-          '" y="133" text-anchor="middle" font-size="10.5" fill="#455655">' +
-          ending +
-          '</text><text x="' +
-          xp +
-          '" y="148" text-anchor="middle" font-size="10" fill="#637270">' +
-          num(Number(year)).replace(/[٬,]/g, "") +
-          "</text>";
-        if (!coords[i]) return axis;
-        const yp = y(p.occupancy),
-          aria = label(p) + " · " + percentage(p.occupancy);
-        return (
-          (i === active
-            ? '<line x1="' +
-              xp +
-              '" y1="' +
-              top +
-              '" x2="' +
-              xp +
-              '" y2="' +
-              bottom +
-              '" stroke="#788d87" stroke-dasharray="3 3"/>'
-            : "") +
-          '<g class="chart-hit" data-i="' +
-          i +
-          '" data-active="' +
-          (i === active) +
-          '"' +
-          (interactive
-            ? ' tabindex="0" role="button" aria-pressed="' +
-              (i === active) +
-              '"'
-            : "") +
-          ' aria-label="' +
-          esc(aria) +
-          '"><title>' +
-          esc(aria) +
-          '</title><circle class="chart-halo" cx="' +
-          xp +
-          '" cy="' +
-          yp +
-          '" r="10" fill="transparent"/><circle class="chart-dot" cx="' +
-          xp +
-          '" cy="' +
-          yp +
-          '" r="' +
-          (i === active ? 5 : 3.7) +
-          '"/><rect x="' +
-          (xp - 13) +
-          '" y="' +
-          (top - 6) +
-          '" width="26" height="' +
-          (bottom - top + 20) +
-          '" fill="transparent"/></g>' +
-          axis
-        );
+              ? "ر" + num(Number(periodKey.slice(1)))
+              : periodKey;
+        const axis = `<text x="${x}" y="147" text-anchor="middle" font-size="11" fill="#405053">${esc(quarter)}</text>
+        <text x="${x}" y="163" text-anchor="middle" font-size="10.5" fill="#536365">${yearFormatter(yearOf(period))}</text>`;
+        const point = points.get(index);
+        if (!point) return axis;
+        const y = point[1];
+        const isActive = index === active;
+        const aria = esc(label(period) + " · " + percentage(period.occupancy));
+        const widthPerPoint =
+          (width - left - right) / Math.max(1, entries.length - 1);
+        const targetWidth = Math.max(24, Math.min(44, widthPerPoint - 2));
+        const guide = isActive
+          ? `<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="#788d87" stroke-dasharray="3 3"/>`
+          : "";
+        return `${guide}<g class="chart-hit" data-i="${index}" data-active="${isActive}" ${interactive ? `tabindex="0" role="button" aria-pressed="${isActive}"` : ""} aria-label="${aria}">
+        <title>${aria}</title><circle class="chart-halo" cx="${x}" cy="${y}" r="10" fill="transparent"/>
+        <circle class="chart-dot" cx="${x}" cy="${y}" r="${isActive ? 5 : 3.9}"/>
+        <rect x="${x - targetWidth / 2}" y="${top - 6}" width="${targetWidth}" height="${bottom - top + 20}" fill="transparent"/></g>${axis}`;
       })
       .join("");
-    host.innerHTML =
-      '<svg viewBox="0 0 ' +
-      width +
-      " " +
-      height +
-      '" role="' +
-      (interactive ? "group" : "img") +
-      '" aria-label="' +
-      esc(t("chartDesc")) +
-      '">' +
-      grid +
-      lines +
-      dots +
-      "</svg>";
+    host.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="${interactive ? "group" : "img"}" aria-label="${esc(t("chartDesc"))}">${grid}${lines}${dots}</svg>`;
     if (!interactive) return;
+    const hits = [...host.querySelectorAll(".chart-hit")];
     const clear = () => host.querySelector(".chart-tip")?.remove();
-    const tip = (i) => {
-      clear();
-      if (!coords[i]) return;
-      const el = document.createElement("div");
-      el.className = "chart-tip";
-      el.dir = ar() ? "rtl" : "ltr";
-      el.textContent =
-        label(periods[i], true) + " · " + percentage(periods[i].occupancy);
-      el.style.left = Math.max(53, Math.min(width - 53, coords[i][0])) + "px";
-      el.style.top = coords[i][1] - 5 + "px";
-      host.append(el);
-    };
-    host.querySelectorAll(".chart-hit").forEach((hit) => {
-      const i = Number(hit.dataset.i);
-      hit.addEventListener("mouseenter", () => tip(i));
+    for (const [position, hit] of hits.entries()) {
+      const index = Number(hit.dataset.i);
+      const show = () => {
+        clear();
+        const [x, y] = points.get(index);
+        const el = document.createElement("div");
+        el.className = "chart-tip";
+        el.dir = ar() ? "rtl" : "ltr";
+        el.textContent =
+          label(periods[index], true) +
+          " · " +
+          percentage(periods[index].occupancy);
+        el.style.left = Math.max(53, Math.min(width - 53, x)) + "px";
+        el.style.top = y - 5 + "px";
+        host.append(el);
+      };
+      hit.addEventListener("mouseenter", show);
       hit.addEventListener("mouseleave", clear);
-      hit.addEventListener("focus", () => tip(i));
+      hit.addEventListener("focus", show);
       hit.addEventListener("blur", clear);
-      hit.addEventListener("click", () => selectPeriod(i));
-      hit.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          selectPeriod(i, true);
-        } else if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
-          e.preventDefault();
-          const available = Array.from(host.querySelectorAll(".chart-hit"));
-          available[
-            Math.max(
-              0,
-              Math.min(
-                available.length - 1,
-                available.indexOf(hit) + (e.key === "ArrowRight" ? 1 : -1),
-              ),
-            )
-          ]?.focus();
+      hit.addEventListener("click", () => selectPeriod(index));
+      hit.addEventListener("keydown", (event) => {
+        const keys = {
+          ArrowRight: position + 1,
+          ArrowLeft: position - 1,
+          Home: 0,
+          End: hits.length - 1,
+        };
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectPeriod(index, true);
+        } else if (Object.hasOwn(keys, event.key)) {
+          event.preventDefault();
+          hits[Math.max(0, Math.min(hits.length - 1, keys[event.key]))].focus();
         }
       });
-    });
+    }
   }
   function selectPeriod(index, focus = false) {
     active = index;
-    first = Math.max(0, active - 1);
-    second = active;
+    if (year !== "all" && yearOf(periods[active]) !== year) year = "all";
+    renderYears();
     setControls();
     renderHero();
-    renderComparison();
+    clearShareFeedback();
     drawChart(byId("chart"), true);
     const value = byId("heroValue");
     value.classList.remove("changing");
@@ -701,6 +706,8 @@
       ar() ? "Switch to English" : "التبديل إلى العربية",
     );
     byId("propertyImage").alt = t("photoAlt");
+    byId("downloads").hidden = desktop;
+    byId("downloadsNav").hidden = desktop;
     if (!periods.length) {
       byId("main").innerHTML = '<p class="empty">' + t("unavailable") + "</p>";
       return;
@@ -709,9 +716,11 @@
     byId("periodA").innerHTML = options(true);
     byId("periodB").innerHTML = options(true);
     setControls();
+    renderYears();
     renderHero();
     renderComparison();
     renderSources();
+    clearShareFeedback();
     drawChart(byId("chart"), true);
   }
   byId("language").onclick = () => {
@@ -726,14 +735,107 @@
     } catch {}
     renderAll();
   };
+  byId("yearFilter").onclick = (event) => {
+    const button = event.target.closest("button[data-year]");
+    if (!button || button.dataset.year === year) return;
+    year = button.dataset.year;
+    if (year !== "all" && yearOf(periods[active]) !== year) {
+      selectPeriod(visiblePeriods().at(-1).index);
+    } else {
+      renderYears();
+      drawChart(byId("chart"), true);
+      clearShareFeedback();
+    }
+    byId("yearFilter")
+      .querySelector('[aria-pressed="true"]')
+      .focus({ preventScroll: true });
+  };
+  byId("yearFilter").addEventListener("keydown", (event) => {
+    const current = event.target.closest("button[data-year]");
+    if (!current) return;
+    const buttons = [...byId("yearFilter").querySelectorAll("button")];
+    const index = buttons.indexOf(current);
+    const step = ar() ? -1 : 1;
+    const next = {
+      Home: 0,
+      End: buttons.length - 1,
+      ArrowRight: index + step,
+      ArrowLeft: index - step,
+    };
+    if (Object.hasOwn(next, event.key)) {
+      event.preventDefault();
+      buttons[
+        Math.max(0, Math.min(buttons.length - 1, next[event.key]))
+      ].click();
+    }
+  });
+  function clearShareFeedback() {
+    byId("shareFeedback").textContent = "";
+    byId("manualShare").hidden = true;
+  }
+  function comparisonUrl() {
+    const url = new URL(canonical);
+    const state = {
+      lang,
+      period: periods[active].id,
+      from: periods[first].id,
+      to: periods[second].id,
+      year,
+    };
+    for (const [key, value] of Object.entries(state))
+      url.searchParams.set(key, value);
+    url.hash = "analysis";
+    return url.href;
+  }
+  byId("shareButton").onclick = async () => {
+    clearShareFeedback();
+    const url = comparisonUrl();
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      }
+    } catch {
+      /* A native WebView may restrict browser clipboard access. */
+    }
+    if (!copied && desktop && window.webkit?.messageHandlers?.atlasCopy) {
+      try {
+        copied =
+          (await window.webkit.messageHandlers.atlasCopy.postMessage(url)) ===
+          true;
+      } catch {
+        /* Leave the selectable link available if the host cannot copy. */
+      }
+    }
+    if (!copied) {
+      const field = byId("shareUrl");
+      byId("manualShare").hidden = false;
+      field.value = url;
+      field.focus();
+      field.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        /* A selected field also supports manual copying. */
+      }
+      if (copied) {
+        byId("manualShare").hidden = true;
+        byId("shareButton").focus({ preventScroll: true });
+      }
+    }
+    if (copied) byId("shareFeedback").textContent = t("copied");
+  };
   byId("period").onchange = (e) => selectPeriod(Number(e.target.value));
   byId("periodA").onchange = (e) => {
     first = Number(e.target.value);
     renderComparison();
+    clearShareFeedback();
   };
   byId("periodB").onchange = (e) => {
     second = Number(e.target.value);
     renderComparison();
+    clearShareFeedback();
   };
   byId("sourcesToggle").onclick = () => {
     const box = byId("reports");

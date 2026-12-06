@@ -54,6 +54,9 @@
           >
           <a href="#analysis" data-k="navAnalysis">تحليل الأداء</a>
           <a href="#sources" data-k="navSources">المصادر</a>
+          <a id="downloadsNav" href="#downloads" data-k="navDownloads"
+            >تحميل التطبيق</a
+          >
         </nav>
         <button id="language" class="language" type="button">
           <svg
@@ -178,6 +181,10 @@
               ><i></i><span data-k="occupancy">نسبة الإشغال</span></span
             >
           </div>
+          <div class="trend-tools">
+            <div class="year-filter" id="yearFilter" role="group"></div>
+            <span class="chart-range" id="chartRange"></span>
+          </div>
           <div class="chart-host" id="chart"></div>
           <div class="chart-bottom">
             <span class="chart-note" data-k="chartNote"
@@ -220,6 +227,36 @@
             ></label>
           </div>
           <div class="comp-table-wrap" id="comparison"></div>
+          <div class="share-tools">
+            <button id="shareButton" type="button" class="share-button">
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="m10 13.5 4-4m-6.2 1.2-2.1 2.1a3.8 3.8 0 0 0 5.4 5.4l3.1-3.1m2-1.8 2.1-2.1a3.8 3.8 0 0 0-5.4-5.4L10 8.9"
+                /></svg
+              ><span data-k="share">نسخ رابط المقارنة</span>
+            </button>
+            <span
+              id="shareFeedback"
+              class="share-feedback"
+              role="status"
+            ></span>
+            <div id="manualShare" class="copy-field" hidden>
+              <label for="shareUrl" data-k="copyManually"
+                >انسخ الرابط يدوياً</label
+              >
+              <input id="shareUrl" type="url" dir="ltr" readonly />
+            </div>
+          </div>
         </article>
       </section>
 
@@ -240,6 +277,94 @@
           </button>
         </div>
         <div id="reports" hidden></div>
+      </section>
+
+      <section
+        id="downloads"
+        class="downloads-panel"
+        aria-labelledby="downloadHeading"
+      >
+        <div>
+          <h2 id="downloadHeading" data-k="downloadHeading">
+            تطبيق سطح المكتب
+          </h2>
+          <p data-k="downloadIntro">
+            احتفظ بنسخة على جهازك لعرض الأرقام ومقارنتها دون اتصال. تحتاج إلى
+            الإنترنت لفتح التقارير الأصلية.
+          </p>
+        </div>
+        <div class="desktop-options">
+          <a
+            class="download-link"
+            id="windowsDownload"
+            href="https://github.com/Mubalshammari/kuwait-company-atlas/releases/latest/download/Kuwait-Company-Atlas-Windows-x64.zip"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M3 4h8v8H3zm10 0h8v8h-8zM3 14h8v7H3zm10 0h8v7h-8z" />
+            </svg>
+            <span
+              ><strong data-k="downloadWindows">تحميل لويندوز</strong
+              ><small dir="ltr">Windows · x64 · ZIP</small></span
+            >
+            <svg
+              class="download-arrow"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+            </svg>
+          </a>
+          <a
+            class="download-link"
+            id="macDownload"
+            href="https://github.com/Mubalshammari/kuwait-company-atlas/releases/latest/download/Kuwait-Company-Atlas-macOS-universal.zip"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2.8" y="3.5" width="18.4" height="13.5" rx="1.4" />
+              <path d="M3.4 13.8h17.2M12 17v3m-4 0h8" />
+            </svg>
+            <span
+              ><strong data-k="downloadMac">تحميل للماك</strong
+              ><small dir="ltr">Apple Silicon + Intel · ZIP</small></span
+            >
+            <svg
+              class="download-arrow"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+            </svg>
+          </a>
+        </div>
       </section>
     </main>
     <footer class="frame footer">
