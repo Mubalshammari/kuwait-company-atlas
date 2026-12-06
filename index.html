@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f8f5" />
+    <meta
+      name="description"
+      content="استكشف أداء الأفنيوز الكويت من تقارير المباني الرسمية. Explore occupancy, compare reporting periods and review the original disclosures."
+    />
+    <meta
+      property="og:title"
+      content="Kuwait Company Atlas | شركات الكويت بالأرقام"
+    />
+    <meta
+      property="og:description"
+      content="Explore The Avenues Kuwait in Arabic or English. Compare reporting periods, present the figures and open the original disclosures."
+    />
+    <meta
+      property="og:image"
+      content="https://mubalshammari.github.io/kuwait-company-atlas/docs/screenshots/desktop.webp"
+    />
+    <meta
+      property="og:image:alt"
+      content="Kuwait Company Atlas dashboard showing The Avenues Kuwait"
+    />
+    <title>الأفنيوز الكويت · شركات الكويت بالأرقام</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./data.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <a id="skip" class="skip" href="#main">انتقل إلى التقرير</a>
+    <header class="topbar">
+      <div class="frame topinner">
+        <a class="brand" href="#main" aria-label="شركات الكويت بالأرقام">
+          <svg
+            viewBox="0 0 36 36"
+            width="34"
+            height="34"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect x=".5" y=".5" width="35" height="35" rx="5" fill="#223b4b" />
+            <path d="M8 26V18h4v8zm7 0V10h4v16zm7 0V6h4v20z" fill="#f2f3e7" />
+            <path d="M22 6h4v5h-4z" fill="#b7a06c" />
+          </svg>
+          <span data-k="brand">شركات الكويت بالأرقام</span>
+        </a>
+        <nav id="nav" aria-label="أقسام التقرير">
+          <a href="#main" aria-current="location" data-k="navOverview"
+            >نظرة عامة</a
+          >
+          <a href="#analysis" data-k="navAnalysis">تحليل الأداء</a>
+          <a href="#sources" data-k="navSources">المصادر</a>
+        </nav>
+        <button id="language" class="language" type="button">
+          <svg
+            viewBox="0 0 24 24"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <ellipse cx="12" cy="12" rx="4" ry="9" />
+            <path d="M3 12h18" /></svg
+          ><span>English</span>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="frame" tabindex="-1">
+      <section class="page-intro">
+        <div>
+          <p class="eyebrow">
+            <span class="small-rule"></span
+            ><span data-k="kicker">المباني / العقار التجاري</span>
+          </p>
+          <h1 data-k="title">الأفنيوز الكويت</h1>
+        </div>
+        <div class="actions">
+          <label class="select-field"
+            ><span class="sr-only" data-k="period">فترة التقرير</span
+            ><select id="period"></select
+          ></label>
+          <button id="meetingButton" class="ink-button" type="button">
+            <svg
+              viewBox="0 0 24 24"
+              width="17"
+              height="17"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M3 4h18M5 5v11h14V5M12 16v4m-4 1 4-3 4 3" /></svg
+            ><span data-k="meeting">وضع الاجتماع</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="hero" aria-labelledby="occupancyLabel">
+        <div class="hero-data">
+          <div class="hero-label">
+            <span class="signal"></span>
+            <h2 id="occupancyLabel" data-k="occupancy">نسبة الإشغال</h2>
+          </div>
+          <div class="hero-value" id="heroValue" dir="ltr"></div>
+          <p id="reading" class="reading"></p>
+          <div class="mini-grid">
+            <div>
+              <span data-k="gla" class="mini-name">المساحة التأجيرية</span
+              ><strong id="heroGla"></strong>
+            </div>
+            <div>
+              <span data-k="units" class="mini-name">عدد الوحدات</span
+              ><strong id="heroUnits"></strong>
+            </div>
+          </div>
+        </div>
+        <figure class="hero-photo">
+          <img
+            id="propertyImage"
+            src="./assets/avenues.jpg"
+            alt="الأفنيوز الكويت"
+            fetchpriority="high"
+            decoding="async"
+          />
+          <figcaption>
+            <span class="photo-meta"
+              ><svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.6" /></svg
+              ><span data-k="location">الري، الكويت</span></span
+            >
+            <button id="detailButton" type="button">
+              <span data-k="details">تفاصيل المشروع</span
+              ><svg
+                class="out-icon"
+                viewBox="0 0 16 16"
+                width="13"
+                height="13"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12 12 4M5 4h7v7" />
+              </svg>
+            </button>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="analysis" class="analysis-grid">
+        <article class="card trend-card">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker" data-k="historyKicker">
+                الأداء عبر الزمن
+              </p>
+              <h2 data-k="trend">اتجاه الإشغال</h2>
+            </div>
+            <span class="chart-key"
+              ><i></i><span data-k="occupancy">نسبة الإشغال</span></span
+            >
+          </div>
+          <div class="chart-host" id="chart"></div>
+          <div class="chart-bottom">
+            <span class="chart-note" data-k="chartNote"
+              >اختر نقطة لعرض تقرير الفترة.</span
+            ><a
+              id="activeSource"
+              class="text-link"
+              target="_blank"
+              rel="noopener"
+            ></a>
+          </div>
+        </article>
+        <article class="card compare-card">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker" data-k="compareKicker">مقارنة مباشرة</p>
+              <h2 data-k="compare">بين فترتين</h2>
+            </div>
+            <svg
+              class="compare-symbol"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4" />
+            </svg>
+          </div>
+          <div class="comp-fields">
+            <label class="select-field"
+              ><span class="field-title" data-k="periodA">الفترة الأولى</span
+              ><select id="periodA"></select
+            ></label>
+            <label class="select-field"
+              ><span class="field-title" data-k="periodB">الفترة الثانية</span
+              ><select id="periodB"></select
+            ></label>
+          </div>
+          <div class="comp-table-wrap" id="comparison"></div>
+        </article>
+      </section>
+
+      <section id="sources" class="sources-card">
+        <div class="source-header">
+          <div>
+            <p class="section-kicker" data-k="evidence">الإفصاحات الرسمية</p>
+            <h2 data-k="sources">مصادر البيانات</h2>
+          </div>
+          <button
+            id="sourcesToggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="reports"
+          >
+            <span id="sourceToggleLabel"></span
+            ><span class="chevron" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div id="reports" hidden></div>
+      </section>
+    </main>
+    <footer class="frame footer">
+      <span data-k="credit"
+        >مشروع مستقل من مبارك الشمري ببيانات منشورة من شركة المباني.</span
+      ><a href="https://github.com/Mubalshammari" target="_blank" rel="noopener"
+        >Mubarak Alshammari
+        <svg
+          class="out-icon"
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 12 12 4M5 4h7v7" /></svg
+      ></a>
+    </footer>
+    <dialog id="detailDialog" class="detail-dialog"></dialog>
+    <dialog id="meetingDialog" class="meeting-dialog"></dialog>
+    <div id="status" role="status" class="sr-only"></div>
+  </body>
+</html>
