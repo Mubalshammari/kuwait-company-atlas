@@ -40,3 +40,10 @@ test('an empty watchlist stays empty after refresh and can be repopulated', asyn
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toHaveAttribute('data-company', 'nbk');
 });
+test('a transient error loading a page script preserves the requested view', async ({ page }) => {
+  await page.route('**/web/js/edition.js', route => route.abort('connectionreset'), { times: 1 });
+  await page.goto('web/?lang=en&p=h1#compare/nbk/zain');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('[data-select="period"]')).toHaveValue('h1');
+  await expect(page.locator('[data-select="compare1"]')).toHaveValue('zain');
+});

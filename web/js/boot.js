@@ -33,7 +33,11 @@
     data ??= await loadData('data/atlas.json');
     window.ATLAS = data;
     window.ATLAS_COMPANIES = data.companies;
-    await Promise.all(['icons', 'shell', 'charts', 'pages', 'edition', 'main'].map(loadScript));
+    // A missing dependency must never leave a partially working dashboard.
+    // Start the router only after all the page functions are available.
+    for (const group of [['icons', 'shell'], ['charts', 'pages', 'edition'], ['main']]) {
+      await Promise.all(group.map((file) => loadScript(file).catch(() => loadScript(file))));
+    }
     if (!app.querySelector('main')) throw new Error('Atlas failed to start');
   } catch (e) {
     console.error(e);
