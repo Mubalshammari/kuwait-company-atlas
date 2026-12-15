@@ -41,7 +41,7 @@
     if (!app.querySelector('main')) throw new Error('Atlas failed to start');
   } catch (e) {
     console.error(e);
-    const english = new URLSearchParams(location.search).get('lang') === 'en';
+    const english = document.documentElement.lang === 'en';
     app.innerHTML = `<div class="boot"><img src="assets/mark.svg" width="54" height="53" alt="">
       <p role="alert">${english ? 'We could not load the company data.' : 'تعذّر تحميل بيانات الشركات.'}</p>
       <button class="btn primary">${english ? 'Try again' : 'إعادة المحاولة'}</button>

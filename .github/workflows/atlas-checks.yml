@@ -3,7 +3,7 @@ name: Atlas web and API checks
 on:
   push:
     branches: [main, 'codex/**']
-    tags: ['v2.0.0']
+    tags: ['v2.1.0']
     paths: ['web/**', 'server/**', 'tests/**', 'scripts/**', 'index.html', 'classic.html', 'package*.json', 'RELEASE.md', '.github/workflows/atlas-checks.yml']
   pull_request:
     branches: [main]
@@ -27,7 +27,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm test
-      - run: node scripts/offline.mjs
+      # editions.spec.cjs builds and exercises this file without a network.
+      - name: Verify the tested HTML carries the package version
+        run: grep -Fq "Kuwait Company Atlas v$(jq -r .version package.json)" dist/Kuwait-Company-Atlas-2.html
       - uses: actions/upload-artifact@v4
         with:
           name: Kuwait-Company-Atlas-2
@@ -51,6 +53,10 @@ jobs:
         run: |
           set -euo pipefail
           dotnet publish server/Atlas.Api -c Release -p:UseAppHost=false -o dist/api
+          version="$(jq -r .version package.json)"
+          jq -e --arg name "Atlas.Api/$version" '.libraries | has($name)' dist/api/Atlas.Api.deps.json
+          # The SDK adds compressed variants alongside the original web assets.
+          diff -qr -x '*.gz' -x '*.br' web dist/api/wwwroot
           (cd dist/api && zip -qr ../Kuwait-Company-Atlas-2-API.zip .)
           unzip -q dist/Kuwait-Company-Atlas-2-API.zip -d "$RUNNER_TEMP/atlas-test"
           dotnet "$RUNNER_TEMP/atlas-test/Atlas.Api.dll" --urls http://127.0.0.1:5080 &
@@ -70,8 +76,8 @@ jobs:
     # Only the designated release commit or its tag may publish these assets.
     if: >-
       github.event_name == 'push' &&
-      (github.ref == 'refs/tags/v2.0.0' ||
-       (github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v2.0.0 ')))
+      (github.ref == 'refs/tags/v2.1.0' ||
+       (github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v2.1.0 ')))
     needs: [browser, api]
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -93,8 +99,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag=v2.0.0
+          tag=v2.1.0
           test "$(jq -r .version package.json)" = "${tag#v}"
+          grep -Fq "$tag" RELEASE.md
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           if git show-ref --verify --quiet "refs/tags/$tag"; then
             test "$(git rev-list -1 "$tag")" = "$GITHUB_SHA"
@@ -104,5 +111,5 @@ jobs:
           sha256sum "${files[@]}" > SHA256SUMS.txt
           gh release create "$tag" "${files[@]}" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "Kuwait Company Atlas v2.0.0 · أطلس الشركات الكويتية" \
+            --title "Kuwait Company Atlas v2.1.0 · أطلس الشركات الكويتية" \
             --notes-file ../RELEASE.md

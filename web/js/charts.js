@@ -39,7 +39,7 @@ function sparkline(c) {
     24 - (21 * (v - min)) / (max - min || 1),
   ]);
   const path = curve(pts),
-    color = change(c) < 0 ? '#bc6664' : '#268574';
+    color = change(c) < 0 ? 'var(--chart-loss, #bc6664)' : 'var(--chart-gain, #268574)';
   return `<svg aria-hidden="true" class="spark" viewBox="-2 -1 88 30" fill="none"><path d="${path} L84 29 H0Z" fill="${color}" opacity=".07"/><path d="${path}" stroke="${color}" stroke-width="1.9" stroke-linecap="round"/></svg>`;
 }
 function quarterName(i) {
@@ -114,12 +114,12 @@ function chart(data, labels, unit, mode = 'area') {
   const paths = lines
     .map(
       (pts) =>
-        `<path d="${curve(pts)}L${pts.at(-1)[0]} ${baseline} H${pts[0][0]}Z" fill="url(#shade)"/><path d="${curve(pts)}" stroke="#22587a" vector-effect="non-scaling-stroke" fill="none" stroke-width="2.9"/>`
+        `<path d="${curve(pts)}L${pts.at(-1)[0]} ${baseline} H${pts[0][0]}Z" fill="url(#shade)"/><path d="${curve(pts)}" stroke="var(--chart-line, #22587a)" vector-effect="non-scaling-stroke" fill="none" stroke-width="2.9"/>`
     )
     .join('');
   return `<div class="graph ${mode}" dir="ltr" role="group" aria-label="${unit === '%' ? t('نسب الإشغال', 'Occupancy by disclosure') : t('صافي الربح لكل ربع', 'Quarterly net profit')}">
     ${grid}
-    ${mode === 'bars' ? '' : `<svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5288ad" stop-opacity=".25"/><stop offset="1" stop-color="#78a5bd" stop-opacity=".035"/></linearGradient></defs>${paths}</svg>`}
+    ${mode === 'bars' ? '' : `<svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--chart-line, #5288ad)" stop-opacity=".25"/><stop offset="1" stop-color="var(--chart-line, #78a5bd)" stop-opacity=".035"/></linearGradient></defs>${paths}</svg>`}
     ${data
       .map((v, i) => {
         const y = v == null ? 48 : Y(v),
@@ -132,7 +132,8 @@ function chart(data, labels, unit, mode = 'area') {
           unit === '%'
             ? ['مارس', 'يونيو', 'سبتمبر', 'ديسمبر'][i % 4]
             : ['الأول', 'الثاني', 'الثالث', 'الرابع'][i % 4];
-        return `<div class="point ${edge} ${v < 0 ? 'negative' : ''} ${y < 36 ? 'high-point' : ''}" style="left:${x}%;--range:${stepX}%;--y:${y}%;--anchor:${x}%;" tabindex="0" role="img" aria-label="${esc(info.description)}">
+        // The plot has slightly more space above it than below its last row.
+        return `<div class="point ${edge} ${v < 0 ? 'negative' : ''} ${y < 47 ? 'high-point' : ''}" style="left:${x}%;--range:${stepX}%;--y:${y}%;--anchor:${x}%;" tabindex="0" role="img" aria-label="${esc(info.description)}">
         ${v == null ? '' : mode === 'bars' ? `<i class="column" style="top:${Math.min(y, Y(0))}%;height:${Math.abs(y - Y(0))}%"></i>` : '<i class="dot"></i>'}
         <span class="graph-label" dir="${t('rtl', 'ltr')}">${t(arLabel, label.split(' ')[0])} <span>${2025 + Math.floor(i / 4)}</span></span>
         ${info.body}

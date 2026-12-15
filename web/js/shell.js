@@ -152,12 +152,23 @@ function sidebar() {
     </div>
   </aside>`;
 }
+function themePicker() {
+  const label = t('المظهر', 'Theme');
+  const preference = document.documentElement.dataset.preference;
+  const options = [
+    ['system', t('حسب الجهاز', 'System')],
+    ['light', t('فاتح', 'Light')],
+    ['dark', t('داكن', 'Dark')],
+  ];
+  return `<span class="theme-picker" title="${label}">${select('theme', options, preference, preference, label)}</span>`;
+}
 function header() {
   return `<header class="top"><div>
     ${action('menu', icon('menu', 20), 'icon-btn menu', `aria-label="${t('القائمة', 'Navigation')}" aria-controls="sidebar" aria-expanded="false"`)}
-    <a href="#home" class="small-brand"><img width="27" height="29" alt="" src="assets/mark.svg">${t('أطلس', 'ATLAS')}</a>
-    <button class="search-start" data-do="search" aria-label="${t('البحث', 'Search')}">${icon('search', 19)}<span>${t('ابحث عن شركة أو أصل أو تقرير…', 'Search companies, assets or reports…')}</span><kbd dir="ltr">Ctrl &nbsp;K</kbd></button>
+    <a href="#home" class="small-brand" aria-label="${t('أطلس', 'Atlas')}"><img width="27" height="29" alt="" src="assets/mark.svg"><span>${t('أطلس', 'ATLAS')}</span></a>
+    <button class="search-start" data-do="search" aria-label="${t('البحث', 'Search')}">${icon('search', 19)}<span>${t('ابحث', 'Search')}<em>${t(' عن شركة أو أصل أو تقرير', ' companies, assets or reports')}</em>…</span><kbd dir="ltr">Ctrl &nbsp;K</kbd></button>
     <div class="top-tools">
+      ${themePicker()}
       ${action('lang', icon('globe', 18) + `<span>${t('English', 'العربية')}</span>`, 'lang')}
       <span class="rule"></span>
       ${icoBtn('alerts', 'bell', t('أبرز التغيّرات', 'Highlights'), 'icon-btn bell ' + (seen ? '' : 'unseen'), 20)}

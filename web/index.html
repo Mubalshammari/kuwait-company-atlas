@@ -4,16 +4,84 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10283e">
+  <script>
+    'use strict';
+    // Run synchronously in the head, before styles, the loading screen and data.
+    (() => {
+      const key = 'atlas2:theme';
+      const root = document.documentElement;
+      const system = window.matchMedia('(prefers-color-scheme: dark)');
+      const chromeColor = document.querySelector('meta[name="theme-color"]');
+
+      // Loading and retry messages also need the correct reading direction.
+      let language = new URLSearchParams(location.search).get('lang');
+      if (language !== 'ar' && language !== 'en') {
+        try {
+          language = localStorage.getItem('atlas2:ar') === 'false' ? 'en' : 'ar';
+        } catch {
+          language = 'ar';
+        }
+      }
+      root.lang = language;
+      root.dir = language === 'ar' ? 'rtl' : 'ltr';
+
+      function readPreference() {
+        try {
+          return localStorage.getItem(key);
+        } catch {
+          return root.dataset.preference;
+        }
+      }
+
+      function apply(value) {
+        const preference = value === 'light' || value === 'dark' ? value : 'system';
+        const theme = preference === 'system' ? (system.matches ? 'dark' : 'light') : preference;
+        if (root.dataset.theme === theme && root.dataset.preference === preference) return;
+        if (root.dataset.theme && root.dataset.theme !== theme) {
+          root.classList.add('switching-theme');
+          requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('switching-theme')));
+        }
+        root.dataset.preference = preference;
+        root.dataset.theme = theme;
+        if (chromeColor) chromeColor.content = theme === 'dark' ? '#0b1621' : '#10283e';
+        window.dispatchEvent(new Event('atlas-theme-change'));
+      }
+
+      apply(readPreference());
+      system.addEventListener('change', () => {
+        if (root.dataset.preference === 'system') apply('system');
+      });
+      window.addEventListener('storage', event => {
+        if (event.key === key || event.key === null) apply(readPreference());
+      });
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) apply(readPreference());
+      });
+      window.atlasTheme = {
+        set(value) {
+          apply(value);
+          try {
+            localStorage.setItem(key, root.dataset.preference);
+          } catch {
+            // The current tab still works when file storage or cookies are blocked.
+          }
+        }
+      };
+    })();
+  </script>
   <meta name="atlas-data" content="static">
   <meta name="description" content="استكشف أداء الشركات الكويتية، قارن النتائج وتتبّع المشاريع من التقارير الأصلية. Explore Kuwaiti companies, compare results and trace figures to their sources.">
-  <title>أطلس الشركات الكويتية | Kuwait Company Atlas v2.0.0</title>
+  <title>أطلس الشركات الكويتية | Kuwait Company Atlas v2.1.0</title>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="atlas.css">
   <link rel="stylesheet" href="edition.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="theme-charts.css">
+  <link rel="stylesheet" href="theme-picker.css">
 </head>
 <body>
   <div id="app" aria-busy="true">
-    <div class="boot" role="status"><img src="assets/mark.svg" width="54" height="53" alt=""><b>أطلس</b><span>KUWAIT COMPANY ATLAS</span></div>
+    <div class="boot" role="status"><img src="assets/mark.svg" width="54" height="53" alt=""><b lang="ar" dir="rtl">أطلس</b><span lang="en" dir="ltr">KUWAIT COMPANY ATLAS</span></div>
     <noscript>تحتاج إلى تفعيل JavaScript لاستخدام أطلس. Enable JavaScript to view Atlas.</noscript>
   </div>
   <dialog id="dialog"></dialog>

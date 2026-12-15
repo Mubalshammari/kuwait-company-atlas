@@ -32,17 +32,23 @@ test('saved reports and downloads open their Atlas 2 destinations', async ({ pag
   await expect(page).toHaveURL('web/?lang=ar#downloads');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
+  const version = require('../package.json').version;
   await expect(dialog.locator('a.btn.primary')).toHaveAttribute(
-    'href', 'https://github.com/Mubalshammari/kuwait-company-atlas/releases/download/v2.0.0/Kuwait-Company-Atlas-2.html'
+    'href', `https://github.com/Mubalshammari/kuwait-company-atlas/releases/download/v${version}/Kuwait-Company-Atlas-2.html`
   );
 });
 
 test('a failed static data request offers a working retry', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.route('**/web/data/atlas.json', route => route.fulfill({ status: 503 }), { times: 1 });
   await page.goto('web/?lang=en#watch');
   await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.locator('[data-company]')).toHaveCount(5);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 

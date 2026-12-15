@@ -1,5 +1,12 @@
 'use strict';
 (() => {
+  // Match the app canvas while a saved link redirects to the web edition.
+  let preference;
+  try { preference = localStorage.getItem('atlas2:theme'); } catch {}
+  if (preference === 'dark' || (preference !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+    document.documentElement.style.colorScheme = 'dark';
+    document.documentElement.style.backgroundColor = '#0b1621';
+  }
   const target = new URL('web/', location.href);
   target.search = location.search;
   target.hash = location.hash;

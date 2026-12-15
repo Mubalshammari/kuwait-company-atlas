@@ -121,7 +121,7 @@ function alerts() {
 function about() {
   showDialog(
     t('عن أطلس', 'About Atlas') + ' ' + version,
-    `<div class="about-copy"><p>${t('أطلس منصة مستقلة لاستكشاف أداء الشركات الكويتية. تغطي البيانات التاريخية خمس شركات حتى سبتمبر 2026. النتائج تخص الشركات المشمولة فقط.', 'Atlas is an independent interface for exploring Kuwaiti companies. Historical data covers five companies through September 2026. Results refer only to these companies.')}</p><p>${t('المتابعة واللغة محفوظتان في هذا المتصفح فقط. تحتاج اتصالاً بالإنترنت لفتح المصادر.', 'Your watchlist and language are stored in this browser only. Source links require an internet connection.')}</p>
+    `<div class="about-copy"><p>${t('أطلس منصة مستقلة لاستكشاف أداء الشركات الكويتية. تغطي البيانات التاريخية خمس شركات حتى سبتمبر 2026. النتائج تخص الشركات المشمولة فقط.', 'Atlas is an independent interface for exploring Kuwaiti companies. Historical data covers five companies through September 2026. Results refer only to these companies.')}</p><p>${t('تُحفظ قائمة المتابعة وتفضيلات اللغة والمظهر في هذا المتصفح فقط. تحتاج اتصالاً بالإنترنت لفتح المصادر.', 'Your watchlist, language and theme are stored in this browser only. Source links require an internet connection.')}</p>
   ${action('method', icon('calculator') + t('طريقة احتساب الأرقام', 'Financial methodology'), 'btn')}
   <p>${out(portableURL, t('تنزيل أطلس للعمل دون اتصال', 'Download offline HTML'), 'btn primary')}</p>
   <p>${out(releaseURL, t('تفاصيل الإصدار والتنزيلات', 'Release notes and downloads'))} · ${out(repository, 'GitHub')}</p>
@@ -270,7 +270,7 @@ function handle(actionName) {
     case 'profile':
       showDialog(
         t('مساحة العمل', 'Workspace'),
-        `<p>${t('تُحفظ قائمتك ولغتك في هذا المتصفح.', 'This browser stores your watchlist and language.')}</p>
+        `<p>${t('يحفظ هذا المتصفح قائمة متابعتك وتفضيلات اللغة والمظهر.', 'This browser stores your watchlist, language and theme.')}</p>
         <a class="result" href="#watch">${icon('star')}${t('قائمة المتابعة', 'Watchlist')} (${watch.size})</a>
         <a class="result" href="#brief">${icon('presentation')}${t('موجز الإدارة', 'Executive brief')}</a>
         ${action('lang', icon('globe') + t('English', 'العربية'), 'result')}${action('about', icon('info') + t('مصادر البيانات', 'Data sources'), 'result')}`
@@ -366,6 +366,15 @@ document.addEventListener('input', (e) => {
     $('#company-rows').innerHTML = companyRows(directoryList());
   }
 });
+// Preserve focus and the current report when this or another tab picks a theme.
+window.addEventListener('atlas-theme-change', () => {
+  const picker = $('.theme-picker');
+  if (!picker) return;
+  const control = picker.querySelector('select');
+  control.value = document.documentElement.dataset.preference;
+  picker.querySelector('.choice').textContent = control.selectedOptions[0].text;
+  picker.querySelector('.ico').innerHTML = window.ICONS[control.value];
+});
 document.addEventListener('change', (e) => {
   const k = e.target.dataset.select,
     v = e.target.value;
@@ -375,6 +384,9 @@ document.addEventListener('change', (e) => {
     return setPicks(compareIds.map((id, i) => (i === +k.at(-1) ? v : id)), focusSelector);
   }
   switch (k) {
+    case 'theme':
+      window.atlasTheme.set(v);
+      return;
     case 'period':
       period = v;
       updatePreferencesURL();

@@ -1,0 +1,124 @@
+@media screen {
+  /* Leave room for a four-line tooltip between the summary and the dates
+     even in the shortest (157px) plot. Keep the end stops inside the card. */
+  .point:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+  .point:not(.high-point) > .tooltip {
+    bottom: calc(100% - var(--y) + 10px);
+  }
+  .point.high-point > .tooltip {
+    top: calc(var(--y) + 10px);
+  }
+  .tooltip:has(small) {
+    padding: 5px 10px;
+    line-height: 1.32;
+  }
+  .point .tooltip small {
+    margin-top: 2px;
+    padding-top: 2px;
+  }
+
+  html[data-theme='dark'] {
+    --chart-line: #95c0e2;
+    --chart-bar: #7faacc;
+    --chart-axis: #728ba1;
+    --chart-gain: var(--positive);
+    --chart-loss: var(--negative);
+    --chart-highlight: var(--gold);
+
+    /* Light ink on navy for the illustrated plates. Dim the real photograph separately. */
+    .hero,
+    .page-head.sector-mast {
+      background: linear-gradient(var(--surface-alt), var(--surface));
+      border-color: var(--border);
+    }
+    .hero h1,
+    .sector-mast h1 { color: var(--ink); }
+    .hero p,
+    .sector-mast p { color: var(--sub); }
+    .asset-hero .arch {
+      position: relative;
+      isolation: isolate;
+      background-color: var(--surface-alt);
+      background-size: 0 0;
+    }
+    .asset-hero .arch::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: center / cover no-repeat;
+      background-image: inherit;
+      opacity: 0.8;
+    }
+    .skyline,
+    .sector-mast .district,
+    .asset-hero .arch::before {
+      background-color: white;
+      filter: invert(1) sepia(85%) contrast(1.05) brightness(1.04) saturate(1.35);
+      mix-blend-mode: screen;
+    }
+    /* Fill the entire plate when the image is narrowly cropped. */
+    @media (max-width: 780px) {
+      .sector-mast .district { background-size: auto 100%; }
+    }
+    @media (max-width: 640px) {
+      .skyline { background-size: auto 100%; }
+    }
+    .cover-link img,
+    .asset-hero > img { filter: brightness(0.86); }
+
+    /* Axes, data marks, keyboard and pointer feedback. */
+    .graph { color: var(--sub); }
+    .gridline { border-color: var(--border); }
+    .gridline.baseline { border-color: var(--chart-axis); }
+    .point { --mark: var(--chart-line); }
+    .point.last { --mark: var(--chart-highlight); }
+    .point.negative { --mark: var(--chart-loss); }
+    .point .dot {
+      background: var(--surface);
+      border-color: var(--mark);
+    }
+    .point:is(.last, :hover, :focus) .dot {
+      background: var(--mark);
+      border-color: var(--surface);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--mark) 28%, transparent);
+    }
+    .point .column { background: var(--mark); }
+    .point:is(.last, :hover, :focus) .graph-label { color: var(--mark); }
+    .point:is(:hover, :focus-visible)::before { border-color: var(--mark); }
+    .tooltip {
+      color: var(--sub);
+      background: var(--paper);
+      box-shadow: 0 0 0 1px var(--chart-axis), 0 6px 18px #0004;
+    }
+    .tooltip small {
+      color: var(--sub);
+      border-color: var(--border);
+    }
+    .tooltip strong { color: var(--ink); }
+    .tooltip em { color: var(--chart-gain); }
+    .tooltip em.lower { color: var(--chart-loss); }
+
+    /* Keep the comparison key and bars on the same scale of colours. */
+    .bar-scale::before { background: var(--chart-axis); }
+    .track { background: var(--border); }
+    .bar i,
+    .key > span::before,
+    .track i { background: var(--chart-bar); }
+    .bar + .bar i,
+    .key > span:last-child::before,
+    .project-list .track i,
+    .mini-rows a:nth-child(2) .track i { background: var(--chart-highlight); }
+    .diverge {
+      background: linear-gradient(90deg, transparent 49.8%, var(--chart-axis) 49.8% 50.2%, transparent 50.2%);
+    }
+    .diverge .pos,
+    .mini-rows a:nth-child(3) .track i { background: var(--chart-gain); }
+    .bar .bar-scale i.loss,
+    .sector .track .negative-share,
+    .diverge .neg { background: var(--chart-loss); }
+  }
+}

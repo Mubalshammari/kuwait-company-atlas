@@ -1,7 +1,7 @@
 'use strict';
 const publicApp = 'https://mubalshammari.github.io/kuwait-company-atlas/';
 const repository = 'https://github.com/Mubalshammari/kuwait-company-atlas';
-const version = 'v2.0.0';
+const version = 'v2.1.0';
 const releaseURL = `${repository}/releases/tag/${version}`;
 const portableURL = `${repository}/releases/download/${version}/Kuwait-Company-Atlas-2.html`;
 function readViewPreferences() {

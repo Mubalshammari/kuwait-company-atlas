@@ -1,0 +1,172 @@
+:root {
+  color-scheme: light;
+  --surface: #fff;
+  --surface-alt: #f7f8fa;
+  --focus: #956b28;
+}
+
+/* Print retains the original light palette, including charts and export tables. */
+@media screen {
+  html[data-theme='dark'] {
+    color-scheme: dark;
+    --paper: #0b1621;
+    --surface: #132436;
+    --surface-alt: #1a3045;
+    --ink: #edf3fa;
+    --sub: #afc3d7;
+    --border: #30465b;
+    --lite: #273c50;
+    --gold: #dbbb7e;
+    --blue: #9fc9ed;
+    --positive: #86d8bf;
+    --negative: #ffaaa4;
+    --focus: #edcb88;
+    --control: #182d40;
+    --control-border: #526d84;
+    --hover: #20394f;
+    --primary: #dfc28d;
+    --on-primary: #102337;
+    --positive-bg: #133e3c;
+    --negative-bg: #472c36;
+    --highlight: #37332b;
+    --backdrop: #020911ae;
+    background: var(--paper);
+    accent-color: var(--gold);
+    scrollbar-color: var(--control-border) var(--paper);
+  }
+
+  /* Navigation, shell and the initial load/error state. */
+  html[data-theme='dark'] {
+    ::selection {
+      color: var(--on-primary);
+      background: var(--primary);
+    }
+    .top, .panel, .skip, dialog {
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .sidebar {
+      background: linear-gradient(165deg, #10283e, #091a2b 80%);
+      box-shadow: inset 0 0 0 1px #ffffff0a;
+    }
+    .menu-open .scrim, dialog::backdrop {
+      background: var(--backdrop);
+    }
+    .nav-item.active {
+      background: #263b4d;
+      color: #f1d499;
+    }
+    .bell.unseen::after {
+      border-color: var(--surface);
+      background: var(--gold);
+    }
+    .boot a, .bell, .info-btn, .icon-btn, .type-btn, .select svg, .report svg {
+      color: var(--sub);
+    }
+    .boot a { text-decoration: underline; }
+    .boot b, .sector h2 svg, .proj > svg { color: var(--gold); }
+    .offline-note, .highlighted { background: var(--highlight); }
+    .offline-note { color: var(--primary); }
+    dialog {
+      box-shadow: 0 20px 80px #020b15aa, 0 0 0 1px var(--border);
+    }
+    #notice {
+      color: var(--ink);
+      background: var(--hover);
+      box-shadow: 0 6px 28px #030a1266, 0 0 0 1px var(--control-border);
+    }
+    #notice svg { color: var(--positive); }
+
+    /* Controls, including the native select below its visible label. */
+    .btn, .type-btn, .select, .hero .select, .filter-search, #copy-text {
+      background: var(--control);
+      border-color: var(--control-border);
+    }
+    .search-start {
+      background: var(--paper);
+      border-color: var(--border);
+    }
+    .select option, kbd {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    input::placeholder { color: var(--sub); opacity: 1; }
+    .icon-btn:hover, .info-btn:hover, .type-btn:hover, .select:hover,
+    .btn:hover, .search-start:hover, .company-identity .star:hover {
+      color: var(--ink);
+      background: var(--hover);
+      border-color: var(--blue);
+    }
+    .primary, .primary:hover {
+      color: var(--on-primary);
+      border-color: transparent;
+      background: var(--primary);
+    }
+    .primary:hover { background: #eed5a7; }
+    .text-link:hover, .muted-link:hover, .lang:hover { color: var(--gold); }
+    .select:focus-within, .filter-search:focus-within, :focus-visible {
+      outline-color: var(--focus);
+    }
+    .company-identity .star { background: var(--surface-alt); }
+    .star.selected { color: var(--gold); }
+    .star.selected svg { fill: currentColor; }
+
+    /* Company metrics, chart summaries and signed values. */
+    .metric { --accent: var(--blue); --tint: #1a3852; }
+    .metric.teal { --accent: var(--positive); --tint: var(--positive-bg); }
+    .metric.gold { --accent: var(--gold); --tint: var(--highlight); }
+    .metric.slate { --accent: #c3bfe3; --tint: #2a304c; }
+    .metric:hover { border-color: var(--control-border); }
+    .metric-title, .caption, .chart-summary, .panel-top p, .firm small,
+    .progress > div:first-child, .report span, .empty, .difference span {
+      color: var(--sub);
+    }
+    .delta.up, .green { color: var(--positive); }
+    .delta.up { background: var(--positive-bg); }
+    .delta.down, .rose { color: var(--negative); }
+    .delta.down { background: var(--negative-bg); }
+    .delta.flat { background: var(--surface-alt); }
+    .company-logo {
+      background: #f4f6f8;
+      border-color: var(--border);
+    }
+
+    /* Tables, portfolio, watchlist, reports and executive brief. */
+    th, .tag, .directory-mobile-label, .tabs i, .readout.difference {
+      background: var(--surface-alt);
+      color: var(--sub);
+    }
+    .difference strong { color: var(--ink); }
+    .compare tbody tr:nth-child(4) { background: var(--control); }
+    .compare tbody tr:hover, .company-table tbody tr:hover,
+    .watch-row:hover, .result:hover, .report:hover, .history-link:hover,
+    .mini-rows a:hover, .sector-companies a:hover {
+      color: var(--ink);
+      background: var(--hover);
+    }
+    .tabs { border-color: var(--border); }
+    .tabs a.active { color: var(--gold); border-color: var(--gold); }
+    .brief-title { background: #0e2032; }
+    .brief-title h2 bdi { color: var(--primary); }
+  }
+}
+
+/* Don't fade across palettes or leave an intermediate colour in a PDF. */
+.switching-theme *, .switching-theme *::before, .switching-theme *::after {
+  transition: none !important;
+}
+@media print {
+  * {
+    transition: none !important;
+  }
+  .brief-title {
+    background: white;
+    color: var(--ink);
+    border-bottom: 1px solid var(--border);
+  }
+  .brief-title::before { display: none; }
+  .brief-title .brief-logo { background: transparent; color: var(--ink); }
+  .brief-title .eyebrow, .brief-title .eyebrow span, .brief-title h2 bdi { color: #79571d; }
+  .brief-title p { color: var(--ink); }
+}

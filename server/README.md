@@ -1,12 +1,14 @@
-# Kuwait Company Atlas v2.0.0 API
+# Kuwait Company Atlas v2.1.0 API
 
 This optional .NET 10 service hosts the bilingual Atlas interface and its read-only HTTP API on one origin. The static edition and the server share [the same editorial snapshot](../web/data/atlas.json). The server imports that file into SQLite. It makes no requests to market feeds or paid services.
 
+The dashboard now offers Light, Dark and System in the **Theme** menu beside the language button. The browser applies the preference before the first render and stores it locally when available. SQLite contains only the editorial data. Theme changes leave the `/api/v1` contract and the light print layout unchanged.
+
 ## Run locally
 
-For a prebuilt server, extract the [API ZIP](https://github.com/Mubalshammari/kuwait-company-atlas/releases/download/v2.0.0/Kuwait-Company-Atlas-2-API.zip) to a writable directory. Install the ASP.NET Core 10 runtime and run `dotnet Atlas.Api.dll --urls http://127.0.0.1:5080` from that directory. The application version is 2.0.0. The HTTP contract remains at `/api/v1`.
+For a prebuilt server, download the [v2.1.0 API ZIP](https://github.com/Mubalshammari/kuwait-company-atlas/releases/download/v2.1.0/Kuwait-Company-Atlas-2-API.zip) and verify its [SHA-256 checksum](https://github.com/Mubalshammari/kuwait-company-atlas/releases/download/v2.1.0/SHA256SUMS.txt). Extract it to a writable directory. Install the ASP.NET Core 10 runtime and run `dotnet Atlas.Api.dll --urls http://127.0.0.1:5080` from that directory.
 
-Install the .NET 10 SDK and run these commands from the repository root.
+To build from source, install the .NET 10 SDK and run these commands from the repository root.
 
 ```sh
 dotnet test server/Atlas.slnx -c Release
