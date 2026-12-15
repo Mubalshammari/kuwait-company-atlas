@@ -22,7 +22,8 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="../../*.html;../../*.js;../../*.css;../../*.webmanifest"
+    <Content Include="../../classic.html" Link="site/index.html" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../*.js;../../*.css;../../*.webmanifest"
              Link="site/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../assets/**/*"
              Link="site/assets/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

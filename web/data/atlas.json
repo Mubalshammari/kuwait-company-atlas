@@ -1,0 +1,380 @@
+{
+  "companies": [
+    {
+      "id": "mabanee",
+      "ticker": "MABANEE",
+      "ar": "المباني",
+      "en": "Mabanee",
+      "sectorAr": "العقار",
+      "sectorEn": "Real Estate",
+      "profits": {
+        "q1": {
+          "current": 16.81,
+          "previous": 33.411,
+          "url": "https://mabanee.com/storage/storagekuwait-archive/investor-presentation-q1-2026-final-906418727.pdf#page=25"
+        },
+        "h1": {
+          "current": 32.382,
+          "previous": 50.295,
+          "url": "https://ifsahdocs.boursakuwait.com.kw/FinAssets/2026_6287/Financials_en.pdf#page=5"
+        },
+        "m9": {
+          "current": 46.395,
+          "previous": 67.473,
+          "url": "https://ifsahdocs.boursakuwait.com.kw/DiscAssets/2026_20048/Mabanee%20FS%20Q3%20FY26%20English.pdf#page=18"
+        }
+      },
+      "fy25": {
+        "value": 84.562016,
+        "url": "https://mabanee.com/storage/storagequarterly-reports/mabanee-dec-2025-e-v2-%281%29-336529611.pdf#page=8"
+      }
+    },
+    {
+      "id": "nbk",
+      "ticker": "NBK",
+      "ar": "بنك الكويت الوطني",
+      "en": "National Bank of Kuwait",
+      "sectorAr": "البنوك",
+      "sectorEn": "Banking",
+      "profits": {
+        "q1": {
+          "current": 135.452,
+          "previous": 134.083,
+          "url": "https://www.nbk.com/dam/jcr%3Ae6ed58cc-bfd6-48ea-b8f9-ab28fe265a62/nbk-fs-1q-2026-e.pdf#page=3"
+        },
+        "h1": {
+          "current": 324.783,
+          "previous": 315.261,
+          "url": "https://ifsahdocs.boursakuwait.com.kw/FinAssets/2026_6205/Financials_en.pdf#page=3"
+        },
+        "m9": {
+          "current": 481.663,
+          "previous": 467.357,
+          "url": "https://ifsahdocs.boursakuwait.com.kw/DiscAssets/2026_19674/NBK%20FS%20%2030%20Sep%202026%20Final%20English%20.pdf#page=3"
+        }
+      },
+      "fy25": {
+        "value": 575.648,
+        "url": "https://www.nbk.com/dam/jcr%3A315a3322-d231-4a77-af45-ae012b32f53c/NBK%20Financial%20Results%2031%20December%202025-E.pdf#page=9"
+      }
+    },
+    {
+      "id": "zain",
+      "ticker": "ZAIN",
+      "ar": "زين",
+      "en": "Zain",
+      "sectorAr": "الاتصالات",
+      "sectorEn": "Telecom",
+      "profits": {
+        "q1": {
+          "current": 79.783,
+          "previous": 53.264,
+          "url": "https://docs.boursakuwait.com.kw/FData/605_BL_2026_12_E_1152026183143237.pdf#page=6"
+        },
+        "h1": {
+          "current": 220.187,
+          "previous": 127.327,
+          "url": "https://ifsahdocs.boursakuwait.com.kw/FinAssets/2026_6485/Financials_en.pdf#page=6"
+        },
+        "m9": {
+          "current": 304.061,
+          "previous": 191.8,
+          "url": "https://ifsahdocs.boursakuwait.com.kw/FinAssets/2026_7365/Financials_en.pdf#page=6"
+        }
+      },
+      "fy25": {
+        "value": 238.526,
+        "url": "https://docs.boursakuwait.com.kw/NewsPDF/605_NEWS_2026_A_1722026195129364.pdf#page=2"
+      }
+    },
+    {
+      "id": "jazeera",
+      "ticker": "JAZEERA",
+      "ar": "طيران الجزيرة",
+      "en": "Jazeera Airways",
+      "sectorAr": "الطيران",
+      "sectorEn": "Aviation",
+      "profits": {
+        "q1": {
+          "current": -1.060741,
+          "previous": 4.7157,
+          "url": "https://docs.boursakuwait.com.kw/NewsPDF/654_NEWS_2026_E_1352026195394.pdf#page=17"
+        },
+        "h1": {
+          "current": 8.57145,
+          "previous": 9.550366,
+          "url": "https://ifsahdocs.boursakuwait.com.kw/DiscAssets/2026_18064/Jazeera%20Airways%20FS1H2026%20English.pdf#page=5"
+        },
+        "m9": {
+          "current": 15.659805,
+          "previous": 23.025681,
+          "url": "https://ifsahdocs.boursakuwait.com.kw/FinAssets/2026_7324/Financials_en.pdf#page=5"
+        }
+      },
+      "fy25": {
+        "value": 21.761213,
+        "url": "https://docs.boursakuwait.com.kw/NewsPDF/654_NEWS_2026_A_102202661253456.pdf#page=3"
+      }
+    },
+    {
+      "id": "kfh",
+      "ticker": "KFH",
+      "ar": "بيت التمويل الكويتي",
+      "en": "Kuwait Finance House",
+      "sectorAr": "البنوك",
+      "sectorEn": "Banking",
+      "profits": {
+        "q1": {
+          "current": 176.519,
+          "previous": 168.109,
+          "url": "https://www.kfh.com/en/reports/kuwait/Financial-Reports/Interim-Financials-Q1-2026/document_en/00%20-%20KFH%20Consolidated%20FS%2031%20March%202026%20-%20EN.pdf.pdf#page=4"
+        },
+        "h1": {
+          "current": 363.054,
+          "previous": 342.149,
+          "url": "https://ifsahdocs.boursakuwait.com.kw/DiscAssets/2026_17521/KFH%20Consolidated%20FS%2030%20June%202026.pdf#page=4"
+        },
+        "m9": {
+          "current": 523.355,
+          "previous": 492.686,
+          "url": "https://ifsahdocs.boursakuwait.com.kw/DiscAssets/2026_19677/Signed%20FS%20KFH%2030%20Sep%202026.pdf#page=4"
+        }
+      },
+      "fy25": {
+        "value": 632.108,
+        "url": "https://www.kfh.com/en/reports/kuwait/Annual-Reports/Annual-Report-2025/document_en/KFH%20Annual%20Report%20En%202025%20%28Draft-17%29%20Web.pdf.pdf#page=102"
+      }
+    }
+  ],
+  "periods": [
+    {
+      "id": "2025-Q1",
+      "date": "2025-03-31",
+      "ar": "الربع الأول 2025",
+      "en": "First quarter 2025",
+      "shortAr": "ر1 2025",
+      "shortEn": "Q1 2025",
+      "url": "https://mabanee.com/storage/storageanalysts-investors-conference/q1-2025-1065550059.pdf"
+    },
+    {
+      "id": "2025-Q2",
+      "date": "2025-06-30",
+      "ar": "النصف الأول 2025",
+      "en": "First half 2025",
+      "shortAr": "ر2 2025",
+      "shortEn": "Q2 2025",
+      "url": "https://mabanee.com/storage/storagequarterly-reports/h1-2025_investor-presentation-final-1445202259.pdf"
+    },
+    {
+      "id": "2025-Q3",
+      "date": "2025-09-30",
+      "ar": "الربع الثالث 2025",
+      "en": "Third quarter 2025",
+      "shortAr": "ر3 2025",
+      "shortEn": "Q3 2025",
+      "url": "https://mabanee.com/storage/storageanalysts-investors-conference/q3-2025_investor-presentation-final_version-%281%29-2046935582.pdf"
+    },
+    {
+      "id": "2025-FY",
+      "date": "2025-12-31",
+      "ar": "السنة المالية 2025",
+      "en": "Full year 2025",
+      "shortAr": "سنة 2025",
+      "shortEn": "FY 2025",
+      "url": "https://www.mabanee.com/storage/storageanalysts-investors-conference/investor-presentation-fy-2025-v9-%281%29-769169596.pdf"
+    },
+    {
+      "id": "2026-Q1",
+      "date": "2026-03-31",
+      "ar": "الربع الأول 2026",
+      "en": "First quarter 2026",
+      "shortAr": "ر1 2026",
+      "shortEn": "Q1 2026",
+      "url": "https://mabanee.com/storage/storagekuwait-archive/investor-presentation-q1-2026-final-906418727.pdf"
+    },
+    {
+      "id": "2026-Q2",
+      "date": "2026-06-30",
+      "ar": "النصف الأول 2026",
+      "en": "First half 2026",
+      "shortAr": "ر2 2026",
+      "shortEn": "Q2 2026",
+      "url": "https://www.mabanee.com/storage/storageanalysts-investors-conference/mabanee-investor-presentation-q2-2026---v3-1974881649.pdf"
+    },
+    {
+      "id": "2026-Q3",
+      "date": "2026-09-30",
+      "ar": "الربع الثالث 2026",
+      "en": "Third quarter 2026",
+      "shortAr": "ر3 2026",
+      "shortEn": "Q3 2026",
+      "url": "https://www.mabanee.com/storage/storageanalysts-investors-conference/mabanee-investor-presentation-q3-2026_compressed-%281%29-2041646128.pdf"
+    }
+  ],
+  "assets": [
+    {
+      "id": "avenues-kw",
+      "ar": "الأفنيوز الكويت",
+      "en": "The Avenues Kuwait",
+      "type": "mall",
+      "country": "KW",
+      "area": 360000,
+      "units": 1100,
+      "plus": true,
+      "occupancy": [
+        98,
+        98,
+        98,
+        98,
+        97,
+        98,
+        98
+      ],
+      "pages": [
+        7,
+        6,
+        6,
+        7,
+        8,
+        6,
+        6
+      ]
+    },
+    {
+      "id": "avenues-bh",
+      "ar": "الأفنيوز البحرين",
+      "en": "The Avenues Bahrain",
+      "type": "mall",
+      "country": "BH",
+      "area": 84000,
+      "units": 312,
+      "plus": false,
+      "occupancy": [
+        96,
+        null,
+        null,
+        null,
+        null,
+        83,
+        86
+      ],
+      "pages": [
+        13,
+        12,
+        12,
+        8,
+        10,
+        8,
+        8
+      ]
+    },
+    {
+      "id": "hilton-kw",
+      "ar": "هيلتون غاردن إن الكويت",
+      "en": "Hilton Garden Inn Kuwait",
+      "type": "hotel",
+      "country": "KW",
+      "area": 35000,
+      "units": 385,
+      "plus": false,
+      "occupancy": [
+        58.8,
+        59,
+        57,
+        63,
+        50,
+        42,
+        45
+      ],
+      "pages": [
+        8,
+        7,
+        7,
+        7,
+        9,
+        7,
+        7
+      ]
+    },
+    {
+      "id": "waldorf-kw",
+      "ar": "والدورف أستوريا الكويت",
+      "en": "Waldorf Astoria Kuwait",
+      "type": "hotel",
+      "country": "KW",
+      "area": 48000,
+      "units": 200,
+      "plus": false,
+      "occupancy": [
+        49.9,
+        50,
+        48,
+        52,
+        40,
+        39,
+        40
+      ],
+      "pages": [
+        8,
+        7,
+        7,
+        7,
+        9,
+        7,
+        7
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "riyadh",
+      "ar": "الأفنيوز الرياض",
+      "en": "The Avenues Riyadh",
+      "country": "SA",
+      "progress": 96,
+      "page": 12,
+      "openingAr": "النصف الأول 2027",
+      "openingEn": "H1 2027"
+    },
+    {
+      "id": "khobar",
+      "ar": "الأفنيوز الخبر والبرج",
+      "en": "The Avenues Khobar & Tower",
+      "country": "SA",
+      "progress": 58,
+      "page": 12,
+      "openingAr": "النصف الأول 2028",
+      "openingEn": "H1 2028"
+    },
+    {
+      "id": "aventura",
+      "ar": "أفنتورا مول",
+      "en": "Aventura Mall",
+      "country": "KW",
+      "progress": 100,
+      "page": 11,
+      "openingAr": "النصف الثاني 2026",
+      "openingEn": "H2 2026"
+    },
+    {
+      "id": "mangaf",
+      "ar": "منتجع هيلتون الكويت المنقف",
+      "en": "Hilton Kuwait Mangaf Resort",
+      "country": "KW",
+      "progress": 67,
+      "page": 10,
+      "openingAr": "النصف الثاني 2026",
+      "openingEn": "H2 2026"
+    },
+    {
+      "id": "souq-sabah",
+      "ar": "سوق صباح وهامبتون",
+      "en": "Souq Sabah & Hampton",
+      "country": "KW",
+      "progress": 49,
+      "page": 10,
+      "openingAr": "النصف الثاني 2027",
+      "openingEn": "H2 2027"
+    }
+  ]
+}

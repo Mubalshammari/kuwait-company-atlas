@@ -31,7 +31,8 @@ fi
 /usr/bin/plutil -lint "$contents/Info.plist"
 
 # Ship only the static application. Desktop build code, docs and release files are excluded.
-for file in index.html app.js styles.css data.js; do
+cp "$root/classic.html" "$resources/Site/index.html"
+for file in app.js styles.css data.js; do
   cp "$root/$file" "$resources/Site/"
 done
 cp -R "$root/assets" "$resources/Site/assets"

@@ -1,0 +1,13 @@
+{
+  "name": "kuwait-company-atlas",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Browser checks for Kuwait Company Atlas",
+  "scripts": {
+    "test": "playwright test --config=tests/playwright.config.cjs",
+    "test:ui": "npm test -- --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

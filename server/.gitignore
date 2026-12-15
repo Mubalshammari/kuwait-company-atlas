@@ -1,0 +1,10 @@
+bin/
+obj/
+App_Data/
+TestResults/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+.vs/
+*.user
