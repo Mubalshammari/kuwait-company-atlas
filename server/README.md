@@ -1,8 +1,10 @@
-# Atlas API
+# Kuwait Company Atlas v2.0.0 API
 
 This optional .NET 10 service hosts the bilingual Atlas interface and its read-only HTTP API on one origin. The static edition and the server share [the same editorial snapshot](../web/data/atlas.json). The server imports that file into SQLite. It makes no requests to market feeds or paid services.
 
 ## Run locally
+
+For a prebuilt server, extract the [API ZIP](https://github.com/Mubalshammari/kuwait-company-atlas/releases/download/v2.0.0/Kuwait-Company-Atlas-2-API.zip) to a writable directory. Install the ASP.NET Core 10 runtime and run `dotnet Atlas.Api.dll --urls http://127.0.0.1:5080` from that directory. The application version is 2.0.0. The HTTP contract remains at `/api/v1`.
 
 Install the .NET 10 SDK and run these commands from the repository root.
 
@@ -36,7 +38,9 @@ Unknown companies return HTTP 404. Invalid comparison periods, repeated companie
 
 Builds copy the contents of [web](../web/) into the server's `wwwroot`. When the server returns `/` or `/index.html`, it switches the page's data marker from `static` to `api` in memory. The source file stays usable on static hosting. Requests to `/web/` and `/web/index.html` redirect to the hosted root.
 
-At startup, the server checks the snapshot's structure, financial inputs, disclosure links, chronology, percentage ranges and chart series lengths. A single SQLite transaction replaces all rows. An invalid edition prevents startup and leaves an existing database untouched. The database stores one JSON document per item with generated lookup columns. This preserves decimal literals, absent observations and the original source URLs across both editions. HTTP queries use read-only connections.
+At startup, the server checks the snapshot's structure, financial inputs, disclosure links, dates, percentage ranges and chart series lengths. The default comparison needs the IDs `nbk` and `kfh`. The portfolio and report views need `mabanee` and consecutive quarter ends from March 2025 through at least September 2026. Occupancy may be absent for some periods. Each asset needs two published observations for comparison.
+
+A single SQLite transaction replaces all rows. An invalid edition prevents startup and leaves an existing database untouched. The database stores one JSON document per item with generated lookup columns. This preserves decimal literals, absent observations and the original source URLs across both editions. HTTP queries use read-only connections.
 
 After updating the canonical JSON or web files, rebuild and restart the app. A publish build includes the UI, data and SQLite dependencies.
 

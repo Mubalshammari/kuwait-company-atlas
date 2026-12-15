@@ -31,7 +31,7 @@
 :root {
   --navy: #10283e;
   --ink: #172f45;
-  --sub: #637488;
+  --sub: #596e81;
   --blue: #235275;
   --gold: #c3a365;
   --paper: #f5f7f9;
@@ -503,10 +503,10 @@ main {
   display: flex;
   align-items: center;
   gap: 11px;
-  color: #728192;
+  color: var(--sub);
   text-align: start;
   min-width: 0;
-  width: min(43%, 405px);
+  width: min(50%, 405px);
   font-size: 14px;
   font-weight: 400;
   background: #f7f8fa;
@@ -528,7 +528,7 @@ kbd {
   border: 1px solid #dfe4e9;
   line-height: 20px;
   height: 22px;
-  color: #73808c;
+  color: var(--sub);
   background: white;
   font: 500 11px/20px Manrope;
   padding: 0 7px;
@@ -1095,7 +1095,7 @@ footer {
   justify-content: space-between;
   gap: 12px;
   font-size: 12px;
-  color: #758292;
+  color: var(--sub);
   margin-top: 32px;
 }
 .muted-link {
@@ -2152,6 +2152,8 @@ dialog::backdrop {
   .menu-open .sidebar {
     visibility: visible;
     transform: translateX(0);
+    /* Make the close button focusable immediately, even during the slide. */
+    transition-property: transform;
   }
   .menu-open .scrim {
     display: block;

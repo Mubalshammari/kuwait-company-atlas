@@ -3,17 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>أطلس الشركات الكويتية | Kuwait Company Atlas</title>
+  <title>أطلس الشركات الكويتية | Kuwait Company Atlas v2.0.0</title>
   <meta name="description" content="أداء الشركات الكويتية، أرباحها ومشاريعها من الإفصاحات الأصلية. Explore results and assets reported by Kuwaiti companies.">
+  <meta property="og:title" content="أطلس الشركات الكويتية | Kuwait Company Atlas v2.0.0">
+  <meta property="og:image" content="https://mubalshammari.github.io/kuwait-company-atlas/docs/screenshots/v2-overview.webp">
   <link rel="icon" href="web/assets/mark.svg">
   <link rel="canonical" href="https://mubalshammari.github.io/kuwait-company-atlas/web/">
-  <script>
-    // Comparisons shared by the 1.x desktop and web apps keep their original context.
-    const params = new URLSearchParams(location.search);
-    const classic = ['year', 'period', 'from', 'to'].some(key => params.has(key))
-      || ['#main', '#analysis', '#sources', '#downloads'].includes(location.hash);
-    location.replace((classic ? 'classic.html' : 'web/') + location.search + location.hash);
-  </script>
+  <script src="web/js/entry.js"></script>
 </head>
-<body><a href="web/">أطلس الشركات الكويتية</a> · <a href="classic.html">الأفنيوز الكويت</a></body>
+<body><a href="web/">أطلس الشركات الكويتية · Kuwait Company Atlas v2.0.0</a></body>
 </html>

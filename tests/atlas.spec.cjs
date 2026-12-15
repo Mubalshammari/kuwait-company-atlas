@@ -136,6 +136,7 @@ test('compare deep links preserve choices and export only selected companies', a
   await expect(page.locator('.bar-row')).toHaveCount(2);
   const lines = await exportCSV(page);
   expect(lines).toHaveLength(3);
+  expect(lines[0]).toContain('"الربع الأول 2026 (KWD M)","الربع الأول 2025 (KWD M)"');
   expect(lines[1]).toContain('NBK');
   expect(lines[2]).toContain('JAZEERA');
   expect(lines[2]).toContain('-1.06');
@@ -188,10 +189,70 @@ test('a project deep link highlights just the requested project', async ({ page 
   await expect(selected).toContainText('96%');
 });
 
+test('the project snapshot stays dated and links to the selected project', async ({ page }) => {
+  await page.goto('web/?lang=en&p=q1#home');
+  await expect(page.locator('.project-summary')).toContainText('Q3 2026');
+  await page.locator('.mini-rows a').filter({ hasText: 'Khobar' }).click();
+  await expect(page.locator('.proj.highlighted')).toHaveAttribute('id', 'project-khobar');
+  await expect(page.locator('.proj.highlighted')).toBeInViewport();
+});
+
+test('back and forward restore the view, language and reporting period together', async ({ page }) => {
+  await page.goto('web/?lang=ar&p=h1#home');
+  await navigate(page, 'compare');
+  await page.locator('header [data-do="lang"]').click();
+  await picker(page, 'period').selectOption('q1');
+  await page.goBack();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await expect(picker(page, 'period')).toHaveValue('h1');
+  await expect(page.locator('.metric.teal')).toContainText('949.0');
+  await page.goForward();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(picker(page, 'period')).toHaveValue('q1');
+  await expect(page.locator('.compare .key')).toContainText('Q1 2025');
+});
+
+test('a shared overview reopens the same chart and company', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await page.goto('web/?lang=en&p=q1#home');
+  await picker(page, 'chartFirm').selectOption('jazeera');
+  await control(page, 'chartType').click();
+  await control(page, 'export').click();
+  await control(page, 'share').click();
+  const link = new URL(await page.locator('#copy-text').inputValue());
+  expect(link.origin + link.pathname).toBe('https://mubalshammari.github.io/kuwait-company-atlas/web/');
+  await page.goto('web/' + link.search + link.hash);
+  await page.reload();
+  await expect(picker(page, 'chartFirm')).toHaveValue('jazeera');
+  await expect(page.locator('.graph.bars .column')).toHaveCount(5);
+  await expect(page.locator('.chart-summary')).toContainText('-1.06');
+});
+
+test('keyboard focus follows the mobile drawer and refreshed period controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('web/?lang=ar');
+  const menu = page.locator('button.menu');
+  await menu.press('Enter');
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.close-menu')).toBeFocused();
+  await expect(page.locator('.workspace')).toHaveJSProperty('inert', true);
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(page.locator('.workspace')).toHaveJSProperty('inert', false);
+  const period = picker(page, 'period');
+  await period.focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(period).toHaveValue('q1');
+  await expect(period).toBeFocused();
+});
+
 test('report filters apply to page links and downloads', async ({ page }) => {
   await page.goto('web/?lang=en#reports');
   const reports = page.locator('main a.report');
   await expect(reports).toHaveCount(27);
+  const files = await reports.evaluateAll(links => links.map(link => link.href.split('#')[0]));
+  expect(new Set(files).size).toBe(26);
   await picker(page, 'reportFirm').selectOption('zain');
   await picker(page, 'year').selectOption('2025');
   await expect(reports).toHaveCount(1);
@@ -201,6 +262,29 @@ test('report filters apply to page links and downloads', async ({ page }) => {
   const csv = await exportCSV(page);
   expect(csv).toHaveLength(2);
   expect(csv[1]).toContain(href);
+});
+
+test('release and offline links point to the current package', async ({ page }) => {
+  const version = 'v' + require('../package.json').version;
+  const base = 'https://github.com/Mubalshammari/kuwait-company-atlas/releases/';
+  const html = base + 'download/' + version + '/Kuwait-Company-Atlas-2.html';
+  await page.goto('web/?lang=en#downloads');
+  await expect(page.getByRole('dialog')).toContainText(version);
+  await expect(page.locator('dialog a.primary')).toHaveAttribute('href', html);
+  await expect(page.locator('dialog a[href*="/releases/tag/"]')).toHaveAttribute('href', base + 'tag/' + version);
+  await page.keyboard.press('Escape');
+  await control(page, 'export').click();
+  await expect(page.locator('dialog a.result')).toHaveAttribute('href', html);
+});
+
+test('a loss in the base period does not turn into zero percent growth', async ({ page }) => {
+  const snapshot = structuredClone(require('../web/data/atlas.json'));
+  for (const company of snapshot.companies) company.profits.m9.previous = -1;
+  await page.route('**/web/data/atlas.json', route => route.fulfill({ json: snapshot }));
+  await page.goto('web/?lang=en#brief');
+  await expect(page.locator('.brief-title h2')).toHaveText('Net profit recorded');
+  await navigate(page, 'home');
+  await expect(page.locator('.metric.gold')).toContainText('No comparable rate');
 });
 
 test('mobile navigation and language switch keep the current section', async ({ page }) => {

@@ -1,13 +1,29 @@
 'use strict';
 const publicApp = 'https://mubalshammari.github.io/kuwait-company-atlas/';
-const query = new URLSearchParams(location.search);
-if (['ar', 'en'].includes(query.get('lang'))) ar = query.get('lang') === 'ar';
-if (financePeriods.includes(query.get('p'))) period = query.get('p');
+const repository = 'https://github.com/Mubalshammari/kuwait-company-atlas';
+const version = 'v2.0.0';
+const releaseURL = `${repository}/releases/tag/${version}`;
+const portableURL = `${repository}/releases/download/${version}/Kuwait-Company-Atlas-2.html`;
+function readViewPreferences() {
+  const params = new URLSearchParams(location.search);
+  const lang = params.get('lang');
+  ar = ['ar', 'en'].includes(lang) ? lang === 'ar' : read('ar', true);
+  period = financePeriods.includes(params.get('p')) ? params.get('p') : 'm9';
+  chartType = params.get('chart') === 'bars' ? 'bars' : 'area';
+  chartFirm = get(params.get('firm'))?.id ?? 'all';
+}
+function setChartParams(params, includeFirm) {
+  if (chartType === 'bars') params.set('chart', chartType);
+  else params.delete('chart');
+  if (includeFirm && chartFirm !== 'all') params.set('firm', chartFirm);
+  else params.delete('firm');
+}
 function updatePreferencesURL() {
   const url = new URL(location.href);
   url.searchParams.set('lang', t('ar', 'en'));
   if (period !== 'm9') url.searchParams.set('p', period);
   else url.searchParams.delete('p');
+  setChartParams(url.searchParams, true);
   history.replaceState(null, '', url);
 }
 
@@ -17,7 +33,8 @@ function comparisonPeriods() {
   const pick = (key) => published.find((i) => periods[i].id === params.get(key));
   const from = pick('start') ?? published.at(-2);
   let to = pick('end') ?? published.at(-1);
-  if (from === to) to = published.find((i) => i !== from);
+  if (from === to && (pick('start') == null || pick('end') == null))
+    to = published.find((i) => i !== from);
   return { from, to, published };
 }
 function changeAssetPeriod(key, value) {
@@ -34,7 +51,7 @@ function occupancyComparison() {
   const asset = selectedAsset;
   const diff = Math.round((asset.occupancy[to] - asset.occupancy[from]) * 10) / 10;
   function column(i, other, key) {
-    const options = published.filter((n) => n !== other).map((n) => [periods[n].id, nameOf(periods[n])]);
+    const options = published.filter((n) => n !== other || n === i).map((n) => [periods[n].id, nameOf(periods[n])]);
     const label =
       key === 'start' ? t('الفترة الأولى', 'First period') : t('الفترة الثانية', 'Second period');
     return `<div class="readout">${select(key, options, periods[i].id, 'calendar-days', label)}
@@ -56,7 +73,9 @@ function copyViewURL() {
   const shared = new URL('web/', publicApp);
   shared.searchParams.set('lang', t('ar', 'en'));
   shared.searchParams.set('p', period);
-  shared.hash = link.hash || '#home';
+  shared.hash = page === 'home' ? '#home' : link.hash;
+  if (page === 'home' || page === 'company' || (page === 'assets' && assetTab === 'current'))
+    setChartParams(shared.searchParams, page === 'home');
   if (page === 'assets' && assetTab === 'current') {
     const { from, to } = comparisonPeriods();
     shared.searchParams.set('start', periods[from].id);

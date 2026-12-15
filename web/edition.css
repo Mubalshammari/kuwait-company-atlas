@@ -238,6 +238,28 @@
   }
 }
 @media print {
+  @page atlas-report {
+    margin: 12mm;
+  }
+  body:has(main:is([data-page='brief'], [data-page='compare'])) {
+    page: atlas-report;
+  }
+  /* Preserve the direction of each change in monochrome and copied PDF text. */
+  .delta {
+    gap: 0;
+  }
+  .delta svg {
+    display: none;
+  }
+  .delta.up::before {
+    content: '+';
+  }
+  .delta.down::before {
+    content: '-';
+  }
+  .brief-title p {
+    text-wrap: balance;
+  }
   .asset-compare button,
   .share-compare {
     display: none;

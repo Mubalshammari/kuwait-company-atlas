@@ -8,11 +8,33 @@ test('the public entry point forwards language, period and selected companies', 
   await expect(page.locator('[data-select="compare1"]')).toHaveValue('zain');
 });
 
-test('shared 1.x comparisons open the classic dashboard with the original periods', async ({ page }) => {
-  await page.goto('./?lang=en&period=2026-Q3&from=2026-Q1&to=2026-Q2#analysis');
-  await expect(page).toHaveURL(/classic\.html\?.*#analysis$/);
-  await expect(page.locator('#periodA')).toHaveValue('4');
-  await expect(page.locator('#periodB')).toHaveValue('5');
+test('saved occupancy links retain their periods and language in Atlas 2', async ({ page }) => {
+  for (const [source, lang, start, end] of [
+    ['./?lang=ar&period=2026-Q3&from=2026-Q1&to=2026-Q2&year=2026#analysis', 'ar', '2026-Q1', '2026-Q2'],
+    ['classic.html?lang=en&year=2025', 'en', '2025-Q1', '2025-FY'],
+    ['index.html?lang=ar&period=2026-Q1#main', 'ar', '2025-FY', '2026-Q1'],
+    ['classic.html?lang=en&from=2026-Q1&to=2026-Q1#analysis', 'en', '2026-Q1', '2026-Q1']
+  ]) {
+    await page.goto(source);
+    await expect(page).toHaveURL(`web/?lang=${lang}&start=${start}&end=${end}#assets/avenues-kw`);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('[data-select="start"]')).toHaveValue(start);
+    await expect(page.locator('[data-select="end"]')).toHaveValue(end);
+  }
+  await expect(page.locator('.asset-change .difference strong')).toHaveText('0');
+});
+
+test('saved reports and downloads open their Atlas 2 destinations', async ({ page }) => {
+  await page.goto('classic.html?lang=en#sources');
+  await expect(page).toHaveURL('web/?lang=en#reports');
+  await expect(page.locator('main a.report')).toHaveCount(27);
+  await page.goto('./?lang=ar#downloads');
+  await expect(page).toHaveURL('web/?lang=ar#downloads');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('a.btn.primary')).toHaveAttribute(
+    'href', 'https://github.com/Mubalshammari/kuwait-company-atlas/releases/download/v2.0.0/Kuwait-Company-Atlas-2.html'
+  );
 });
 
 test('a failed static data request offers a working retry', async ({ page }) => {

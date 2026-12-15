@@ -10,6 +10,18 @@ function briefList() {
 function signed(x) {
   return `<bdi dir="ltr" class="${x < 0 ? 'rose' : 'green'}">${x > 0 ? '+' : ''}${num(x, 2)}</bdi>`;
 }
+function briefHeadline(current, previous) {
+  const rate = growth(current, previous);
+  if (current === previous) return t('لم تتغيّر النتيجة الصافية', 'Net result was unchanged');
+  if (rate == null) {
+    if (current === 0) return t('بلغت الشركات نقطة التعادل', 'Break-even result');
+    if (current > 0) return t('تحقّق صافي ربح', 'Net profit recorded');
+    if (previous === 0) return t('سُجّلت خسارة صافية', 'Net loss recorded');
+    return current > previous ? t('تقلّص صافي الخسائر', 'Net loss narrowed') : t('زاد صافي الخسائر', 'Net loss widened');
+  }
+  const direction = rate < 0 ? t('تراجع صافي الأرباح بنسبة', 'Net profit fell') : t('ارتفع صافي الأرباح بنسبة', 'Net profit rose');
+  return `${direction} <bdi dir="ltr">${num(Math.abs(rate))}%</bdi>`;
+}
 function brief() {
   const list = briefList(),
     main = list[0],
@@ -32,7 +44,7 @@ function brief() {
   const max = Math.abs(difference(main)) || 1;
   return `${heading}<article class="brief-sheet panel"><div class="brief-title"><div>
     <div class="eyebrow">${t('نتائج الأعمال', 'Business results')} <span> / </span> ${periodName()}</div>
-    <h2>${y < 0 ? t('تراجع صافي الأرباح بنسبة', 'Net profit fell') : t('ارتفع صافي الأرباح بنسبة', 'Net profit rose')} <bdi dir="ltr">${num(Math.abs(growth(overall, prev)))}%</bdi></h2>
+    <h2>${briefHeadline(overall, prev)}</h2>
     <p>${t(`بلغ صافي ${overall < 0 ? 'الخسائر' : 'الأرباح'} ${num(Math.abs(overall), 2)} مليون د.ك مقابل ${prev < 0 ? 'خسارة' : 'ربح'} قدره ${num(Math.abs(prev), 2)} مليون د.ك في الفترة المماثلة من 2025.`, `Net ${overall < 0 ? 'loss' : 'profit'} was KWD ${num(Math.abs(overall), 2)}m versus ${prev < 0 ? 'a loss' : 'a profit'} of KWD ${num(Math.abs(prev), 2)}m for the same period in 2025.`)}</p>
     </div><div class="brief-logo"><img src="assets/mark.svg" alt="" width="43"><b>ATLAS</b></div></div>
     <div class="brief-body">
@@ -59,11 +71,11 @@ function kpis() {
   const set = currentCompanies(),
     total = sum(set),
     rate = growth(total, sum(set, 'previous'));
-  const lead = [...set].sort((a, b) => change(b) - change(a))[0];
+  const lead = set.filter((c) => change(c) != null).sort((a, b) => change(b) - change(a))[0];
   return `<div class="metrics">
   ${metric('companies', 'building-2', t('الشركات المشمولة', 'Companies covered'), fmt(set.length, 0), `${t('موزّعة على', 'Across')} ${groups().length} ${t('قطاعات', 'sectors')} ${arrow()}`)}
   ${metric('sectors', 'wallet', t('إجمالي صافي الأرباح', 'Total net profit'), `${fmt(total)} <small>${money()}</small>`, `${badge(rate)} ${t('على أساس سنوي', 'YoY')}`, 'teal')}
-  ${metric('company/' + lead.id, 'trending-up', t('أعلى نمو سنوي', 'Top YoY growth'), `<bdi dir="ltr">${num(change(lead))}%</bdi>`, `${logo(lead, 21)} ${nameOf(lead)}`, 'gold')}
+  ${metric(lead ? 'company/' + lead.id : 'companies', 'trending-up', t('أعلى نمو سنوي', 'Top YoY growth'), lead ? `<bdi dir="ltr">${num(change(lead))}%</bdi>` : '—', lead ? `${logo(lead, 21)} ${nameOf(lead)}` : t('لا توجد نسبة قابلة للمقارنة', 'No comparable rate'), 'gold')}
   ${metric('assets', 'landmark', t('الأصول والمشاريع', 'Assets & projects'), fmt(assets.length + projects.length, 0), `${assets.length} ${t('قائمة', 'operating')} <i></i> ${projects.length} ${t('قيد التطوير', 'in progress')}`, 'slate')}
   </div>`;
 }
@@ -86,10 +98,10 @@ function home() {
         .slice(0, 3),
       true
     )}</section>
-    <section class="panel project-summary"><div class="panel-top"><h2>${t('تقدّم المشاريع', 'Project progress')}</h2>${titleLink('assets/projects', t('عرض الكل', 'View all'))}</div>
+    <section class="panel project-summary"><div class="panel-top"><div><h2>${t('تقدّم المشاريع', 'Project progress')}</h2><p>${t('إفصاح المباني · الربع الثالث 2026', 'Mabanee disclosure · Q3 2026')}</p></div>${titleLink('assets/projects', t('عرض الكل', 'View all'))}</div>
     <div class="mini-rows">${projects
       .slice(0, 3)
-      .map((pr) => `<a href="#assets/projects">${progress(pr)}</a>`)
+      .map((pr) => `<a href="#assets/projects/${pr.id}">${progress(pr)}</a>`)
       .join('')}</div></section>
   </div>`;
 }
@@ -132,7 +144,7 @@ function directoryList(fav = page === 'watch') {
     sortBy === 'name'
       ? (a, b) => nameOf(a).localeCompare(nameOf(b), t('ar', 'en'))
       : sortBy === 'growth'
-        ? (a, b) => change(b) - change(a)
+        ? (a, b) => (change(b) ?? -Infinity) - (change(a) ?? -Infinity)
         : (a, b) => val(b) - val(a)
   );
 }
@@ -362,7 +374,7 @@ function assetsPage() {
       'building-2',
       t('اختر الأصل', 'Choose asset')
     )}${out(periods[6].url + '#page=' + c.pages[6], t('المصدر', 'Source'))}</div>
-    <div class="stat"><bdi dir="ltr">${num(c.occupancy[6], 0)}%</bdi> <small>${t('نسبة الإشغال', 'Occupancy')}</small></div>
+    <div class="stat"><bdi dir="ltr">${c.occupancy[6] == null ? '—' : c.occupancy[6] + '%'}</bdi> <small>${t('نسبة الإشغال', 'Occupancy')}</small></div>
     <div class="line">${mall ? t('المساحة التأجيرية', 'Leasable area') : t('مساحة البناء', 'Built area')} <bdi>${num(c.area, 0)} ${t('م²', 'm²')}</bdi></div>
     <div class="line">${mall ? t('الوحدات التجارية', 'Retail units') : t('الغرف الفندقية', 'Hotel rooms')} <bdi dir="ltr">${num(c.units, 0)}${c.plus ? '+' : ''}</bdi></div></div></div>
     <div class="dashboard-grid"><section class="panel graph-card"><div class="panel-top"><div><h2>${t('تطوّر نسبة الإشغال', 'Occupancy trend')}</h2><p>${t('حسب إفصاحات المباني', 'As reported by Mabanee')}</p></div>${icoBtn('chartType', chartType === 'area' ? 'chart-column' : 'chart-spline', t('تغيير الرسم', 'Switch chart'), 'type-btn')}</div>
@@ -382,7 +394,7 @@ function assetsPage() {
       )
       .reverse()
       .join('')}</section></div>
-    <div class="line-note">${icon('info', 16)} ${c.id === 'avenues-bh' ? t('تخص نسبة الربع الأول 2025 مساحة أصغر قبل التوسّع. الشرطة تعني عدم نشر نسبة إجمالية.', 'Q1 2025 covers a smaller area before expansion. Dashes indicate no published aggregate.') : mall ? t('علامة + تشير إلى حد أدنى منشور لعدد الوحدات.', 'A plus sign marks a published lower bound.') : t('تختلف الفترات التي تغطيها نسب إشغال الفنادق حسب الإفصاح.', 'Hotel occupancy reporting windows vary between disclosures.')}</div>`
+    <div class="line-note">${icon('info', 16)} ${c.id === 'avenues-bh' ? t('تخص نسبة الربع الأول 2025 مساحة أصغر قبل التوسّع. الشرطة تعني عدم نشر نسبة إجمالية.', 'Q1 2025 covers a smaller area before expansion. Dashes indicate no published aggregate.') : mall ? t('علامة + تشير إلى حد أدنى منشور لعدد الوحدات.', 'A plus sign marks a published lower bound.') : t('تشير التواريخ إلى الإفصاحات. يغطي إشغال الفندق في إفصاح يونيو 2025 الربع الثاني وحده، وفي إفصاح سبتمبر 2025 أول تسعة أشهر.', 'Dates refer to disclosures. The June 2025 hotel occupancy figure covers Q2 alone. The September 2025 figure covers nine months.')}</div>`
       : `<section class="panel project-list">${projects
           .map(
             (p) => `<div class="proj">${icon('construction', 23)}${progress(p)}

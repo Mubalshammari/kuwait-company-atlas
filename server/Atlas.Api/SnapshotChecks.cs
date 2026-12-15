@@ -48,15 +48,23 @@ internal static class SnapshotChecks
             annual.GetProperty("value").GetDecimal();
             CheckSource(annual);
         }
+        // The comparison defaults and Mabanee reports reference IDs, not tickers.
+        foreach (var id in new[] { "nbk", "kfh", "mabanee" })
+            if (!aliases.ContainsValue(id))
+                throw new InvalidDataException($"The Atlas interface requires company ID {id}.");
 
+        // Chart labels start at Q1 2025 and the portfolio uses the seventh report.
         var periods = snapshot.GetProperty("periods");
-        var previous = DateOnly.MinValue;
+        if (periods.GetArrayLength() < 7)
+            throw new InvalidDataException("The portfolio requires reports through Q3 2026.");
+        var quarterStart = new DateOnly(2025, 1, 1);
         foreach (var period in periods.EnumerateArray())
         {
             CheckSource(period);
             var date = DateOnly.ParseExact(Text(period, "date"), "yyyy-MM-dd", CultureInfo.InvariantCulture);
-            if (date <= previous) throw new InvalidDataException("Periods must be chronological.");
-            previous = date;
+            quarterStart = quarterStart.AddMonths(3);
+            if (date != quarterStart.AddDays(-1))
+                throw new InvalidDataException("Expected consecutive quarter ends from March 2025.");
         }
         foreach (var asset in snapshot.GetProperty("assets").EnumerateArray())
         {
@@ -65,6 +73,7 @@ internal static class SnapshotChecks
             if (occupancy.GetArrayLength() != periods.GetArrayLength() ||
                 pages.GetArrayLength() != periods.GetArrayLength() ||
                 pages.EnumerateArray().Any(p => p.GetInt32() < 1) ||
+                occupancy.EnumerateArray().Count(o => o.ValueKind != JsonValueKind.Null) < 2 ||
                 occupancy.EnumerateArray().Any(o => o.ValueKind != JsonValueKind.Null && o.GetDecimal() is < 0 or > 100))
                 throw new InvalidDataException($"Invalid observation series for {asset.GetProperty("id")}.");
         }

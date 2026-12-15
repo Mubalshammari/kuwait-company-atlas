@@ -1,12 +1,24 @@
 'use strict';
 const modal = $('#dialog');
-function render() {
+let renderedURL;
+function setMenu(open) {
+  if (open === document.body.classList.contains('menu-open')) return;
+  document.body.classList.toggle('menu-open', open);
+  const button = $('button.menu');
+  button.setAttribute('aria-expanded', String(open));
+  $('.workspace').inert = open;
+  $('.skip').inert = open;
+  if (open) $('#sidebar').scrollTop = 0;
+  (open ? $('.close-menu') : button).focus({ preventScroll: true });
+}
+function render(focusSelector) {
+  renderedURL = location.href;
   document.documentElement.lang = t('ar', 'en');
   document.documentElement.dir = t('rtl', 'ltr');
   document.title =
     (page === 'company' ? nameOf(get(sub)) : navItems().find(([k]) => k === page)[2]) +
     ' | ' +
-    t('أطلس الشركات الكويتية', 'Kuwait Company Atlas');
+    t('أطلس الشركات الكويتية', 'Kuwait Company Atlas') + ' ' + version;
   const display = {
     home,
     companies: directory,
@@ -21,10 +33,16 @@ function render() {
   $('#app').innerHTML =
     `<a href="#contents" class="skip">${t('انتقل للمحتوى', 'Skip to content')}</a>${sidebar()}<div class="workspace">${header()}<main tabindex="-1" id="contents" data-page="${page}">${display[page]()}${footer()}</main></div>`;
   enhancePage();
+  // The app replaces its controls on every update. Keep keyboard users in place.
+  if (focusSelector) ($(focusSelector) || $('#contents')).focus({ preventScroll: true });
 }
 function route() {
+  readViewPreferences();
   if (modal.open) modal.close();
-  document.body.classList.remove('menu-open');
+  setMenu(false);
+  const focusSelector = document.activeElement.dataset.select === 'asset'
+    ? '[data-select="asset"]'
+    : '#contents';
   const [path, ...args] = location.hash.slice(1).split('/');
   page = routes.includes(path) ? path : 'home';
   sub = args[0];
@@ -40,13 +58,15 @@ function route() {
   companyQuery = '';
   sectorFilter = 'all';
   reportFilter = reportYear = 'all';
-  render();
+  render($('#contents') ? focusSelector : null);
+  if (path === 'downloads') about();
   window.scrollTo(0, 0);
 }
 function showDialog(title, body) {
   modal.innerHTML = `<div class="modal-head"><h2 id="modal-title">${title}</h2>${icoBtn('close', 'x', t('إغلاق', 'Close'))}</div><div class="modal-content">${body}</div>`;
   modal.setAttribute('aria-labelledby', 'modal-title');
   if (!modal.open) modal.showModal();
+  else modal.querySelector('button').focus();
 }
 function searchResults(s = '') {
   const has = (v) => normalize(v).includes(normalize(s));
@@ -78,7 +98,7 @@ function searchResults(s = '') {
 function searchDialog() {
   showDialog(
     t('البحث في أطلس', 'Search Atlas'),
-    `<label class="filter-search">${icon('search')}<input id="query" type="search" placeholder="${t('اسم الشركة، الرمز، الأصل أو التقرير', 'Company, ticker, asset or report')}"></label><div id="matches">${searchResults()}</div>`
+    `<label class="filter-search">${icon('search')}<input id="query" type="search" aria-label="${t('اسم الشركة، الرمز، الأصل أو التقرير', 'Company, ticker, asset or report')}" placeholder="${t('شركة، رمز، أصل أو تقرير', 'Company, asset, report')}"></label><div id="matches">${searchResults()}</div>`
   );
   $('#query').focus();
 }
@@ -100,10 +120,11 @@ function alerts() {
 }
 function about() {
   showDialog(
-    t('عن أطلس', 'About Atlas'),
+    t('عن أطلس', 'About Atlas') + ' ' + version,
     `<div class="about-copy"><p>${t('أطلس منصة مستقلة لاستكشاف أداء الشركات الكويتية. تغطي البيانات التاريخية خمس شركات حتى سبتمبر 2026. النتائج تخص الشركات المشمولة فقط.', 'Atlas is an independent interface for exploring Kuwaiti companies. Historical data covers five companies through September 2026. Results refer only to these companies.')}</p><p>${t('المتابعة واللغة محفوظتان في هذا المتصفح فقط. تحتاج اتصالاً بالإنترنت لفتح المصادر.', 'Your watchlist and language are stored in this browser only. Source links require an internet connection.')}</p>
   ${action('method', icon('calculator') + t('طريقة احتساب الأرقام', 'Financial methodology'), 'btn')}
-  <p>${out(publicApp + 'classic.html?lang=' + t('ar', 'en'), t('لوحة الأفنيوز الأصلية', 'Classic Avenues dashboard'))} · ${out('https://github.com/Mubalshammari/kuwait-company-atlas', 'GitHub')}</p>
+  <p>${out(portableURL, t('تنزيل أطلس للعمل دون اتصال', 'Download offline HTML'), 'btn primary')}</p>
+  <p>${out(releaseURL, t('تفاصيل الإصدار والتنزيلات', 'Release notes and downloads'))} · ${out(repository, 'GitHub')}</p>
   <p>${t('الرسوم المعمارية توضيحية ومنشأة بالذكاء الاصطناعي.', 'Architectural illustrations were created with generative AI.')}</p>
   <p>${t('تطوير مبارك الشمري. شعارات الشركات ملك لأصحابها. صورة الأفنيوز بعدسة ثنيان المزيّد.', 'Built by Mubarak Alshammari. Company logos belong to their respective owners. The Avenues photo by Thunayan Almazyad.')}</p>
   ${out('https://commons.wikimedia.org/wiki/File:2ndave.jpg', t('الصورة الأصلية', 'Original image'))} · ${out('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')}
@@ -115,7 +136,7 @@ function method() {
     t('طريقة احتساب الأرقام', 'How figures are calculated'),
     `<div class="about-copy">
     <p>${t('تعرض البطاقات صافي الربح العائد لمساهمي الشركة الأم بالمليون دينار كويتي منذ بداية السنة حتى نهاية الفترة المختارة. الإجمالي هو مجموع الشركات الخمس فقط.', 'Cards show year-to-date net profit attributable to parent company shareholders, in millions of Kuwaiti dinars. Totals cover the five companies only.')}</p>
-    <p>${t('نحسب التغيّر السنوي من الفرق بين الفترتين مقسوماً على نتيجة الفترة المماثلة في 2025. نقرّب الأرقام بعد الحساب.', 'Annual growth is the difference divided by profit for the equivalent 2025 period. Rounding is applied after calculation.')}</p>
+    <p>${t('نقسم الفرق بين الفترتين على ربح الفترة المماثلة في 2025، ثم نضرب في 100. إذا كانت النتيجة السابقة صفراً أو خسارة فلا نعرض نسبة نمو. نقرّب الأرقام بعد الحساب.', 'Year-on-year change is the difference divided by profit for the equivalent 2025 period, multiplied by 100. We omit the rate when the earlier result was zero or a loss. Rounding follows calculation.')}</p>
     <p>${t('يعرض الرسم أرباح كل ربع منفرداً بطرح الفترة التراكمية السابقة. الربع الرابع 2025 تقديري، محسوب بطرح التسعة أشهر من السنة الكاملة. تشمل أرقام زين المقارنة تعديلات معيار IAS 29، لذلك قد تختلف النتائج المشتقّة عن الأرقام المنشورة سابقاً.', 'Quarterly charts subtract the previous cumulative period. Q4 2025 is estimated as the annual total less nine months. Zain’s comparatives include IAS 29 restatements, so derived values can differ from earlier releases.')}</p>
     ${titleLink('reports', t('مراجعة المصادر', 'Browse sources'))}</div>`
   );
@@ -126,6 +147,7 @@ function exportDialog() {
     `${action('print', icon('printer') + t('طباعة الصفحة أو حفظها PDF', 'Print this page or save as PDF'), 'result')}
   ${action('csv', icon('sheet') + t('تنزيل البيانات بصيغة CSV', 'Download data as CSV'), 'result')}
   ${['company', 'compare', 'assets', 'sectors', 'home'].includes(page) ? action('share', icon('share-2') + t('نسخ رابط العرض', 'Copy view link'), 'result') : ''}
+  ${window.ATLAS_ORIGIN === 'offline' ? '' : out(portableURL, icon('download') + t('تنزيل أطلس للعمل دون اتصال', 'Download offline HTML'), 'result')}
   <p>${page === 'assets' ? t('بيانات الأصول أو المشاريع المعروضة', 'Current assets or projects') : page === 'reports' ? t('التقارير المعروضة', 'Visible reports') : periodName() + ' · ' + money()}</p>`
   );
 }
@@ -180,7 +202,7 @@ function downloadCSV() {
         t('الشركة', 'Company'),
         t('القطاع', 'Sector'),
         periodName() + ' (KWD M)',
-        '2025 (KWD M)',
+        comparisonPeriod() + ' (KWD M)',
         t('التغيّر السنوي %', 'YoY %'),
         'URL',
       ],
@@ -210,14 +232,14 @@ function downloadCSV() {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-function setPicks(ids) {
+function setPicks(ids, focusSelector) {
   compareIds = ids;
   history.replaceState(null, '', '#compare/' + ids.join('/'));
-  render();
+  render(focusSelector);
 }
 function handle(actionName) {
   const [key, arg] = actionName.split(':');
-  if (key !== 'menu') document.body.classList.remove('menu-open');
+  if (key !== 'menu') setMenu(false);
   switch (key) {
     case 'about':
       about();
@@ -259,10 +281,10 @@ function handle(actionName) {
       ar = !ar;
       save('ar', ar);
       updatePreferencesURL();
-      render();
+      render('.top .lang');
       break;
     case 'menu':
-      document.body.classList.toggle('menu-open');
+      setMenu(!document.body.classList.contains('menu-open'));
       break;
     case 'close':
       modal.close();
@@ -271,7 +293,7 @@ function handle(actionName) {
       if (watch.has(arg)) watch.delete(arg);
       else watch.add(arg);
       save('watch', [...watch]);
-      render();
+      render(`[data-do="star:${arg}"]`);
       toast(
         watch.has(arg)
           ? t('تمت الإضافة لقائمة المتابعة', 'Added to watchlist')
@@ -281,21 +303,25 @@ function handle(actionName) {
     case 'clearFilter':
       sectorFilter = 'all';
       companyQuery = '';
-      render();
+      render('#firm-query');
       break;
     case 'clearReport':
       reportFilter = reportYear = 'all';
-      render();
+      render('[data-select="reportFirm"]');
       break;
     case 'chartType':
       chartType = chartType === 'area' ? 'bars' : 'area';
-      render();
+      updatePreferencesURL();
+      render('[data-do="chartType"]');
       break;
     case 'remove':
-      setPicks(compareIds.filter((_, i) => i !== +arg));
+      setPicks(compareIds.filter((_, i) => i !== +arg), '[data-do="add"]');
       break;
     case 'add':
-      setPicks([...compareIds, companies.find((c) => !compareIds.includes(c.id)).id]);
+      setPicks(
+        [...compareIds, companies.find((c) => !compareIds.includes(c.id)).id],
+        '[data-select="compare2"]'
+      );
       break;
   }
 }
@@ -307,7 +333,7 @@ document.addEventListener('click', (e) => {
       $('#contents').focus();
       return;
     }
-    document.body.classList.remove('menu-open');
+    setMenu(false);
     if (modal.open) modal.close();
     if (a.hash === location.hash) {
       e.preventDefault();
@@ -344,7 +370,10 @@ document.addEventListener('change', (e) => {
   const k = e.target.dataset.select,
     v = e.target.value;
   if (!k) return;
-  if (k.startsWith('compare')) return setPicks(compareIds.map((id, i) => (i === +k.at(-1) ? v : id)));
+  const focusSelector = `[data-select="${k}"]`;
+  if (k.startsWith('compare')) {
+    return setPicks(compareIds.map((id, i) => (i === +k.at(-1) ? v : id)), focusSelector);
+  }
   switch (k) {
     case 'period':
       period = v;
@@ -356,6 +385,7 @@ document.addEventListener('change', (e) => {
       return;
     case 'chartFirm':
       chartFirm = v;
+      updatePreferencesURL();
       break;
     case 'sort':
       sortBy = v;
@@ -373,15 +403,23 @@ document.addEventListener('change', (e) => {
       location.hash = 'assets/' + v;
       return;
   }
-  render();
+  render(focusSelector);
 });
 window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') {
     e.preventDefault();
+    setMenu(false);
     searchDialog();
   }
-  if (e.key === 'Escape') document.body.classList.remove('menu-open');
+  if (e.key === 'Escape') setMenu(false);
   if (e.key === 'Enter' && e.target.id === 'query') $('#matches a')?.click();
 });
-window.addEventListener('hashchange', route);
+window.matchMedia('(max-width: 850px)').addEventListener('change', () => setMenu(false));
+// Traversing history after a query change can fire just popstate. Plain
+// fragment links may fire both events, so render each navigation once.
+function onNavigation() {
+  if (renderedURL !== location.href) route();
+}
+window.addEventListener('popstate', onNavigation);
+window.addEventListener('hashchange', onNavigation);
 route();

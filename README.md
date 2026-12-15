@@ -1,26 +1,30 @@
-# Kuwait Company Atlas 2.0 · أطلس الشركات الكويتية
+# Kuwait Company Atlas v2.0.0 · أطلس الشركات الكويتية
 
-Compare results from five Kuwaiti companies, trace an occupancy figure to its original report and print a bilingual briefing for a meeting.
+**[افتح أطلس بالعربية](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=ar)** · **[Open in English](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=en)** · **[تنزيل النسخة المحمولة · Download offline HTML](https://github.com/Mubalshammari/kuwait-company-atlas/releases/download/v2.0.0/Kuwait-Company-Atlas-2.html)**
 
-**[افتح أطلس بالعربي](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=ar)** · **[Open in English](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=en)** · [API guide](server/README.md) · [Source data](web/data/atlas.json)
+قارن صافي أرباح خمس شركات كويتية، وراجع الأرقام في إفصاحاتها، وأعدّ موجزاً للإدارة بالعربية أو الإنجليزية. تغطّي البيانات التاريخية الفترات حتى سبتمبر 2026.
+
+Compare net profit across five Kuwaiti companies, trace figures to the filings and print an executive brief in Arabic or English. The historical data covers periods through September 2026.
+
+[Release v2.0.0](https://github.com/Mubalshammari/kuwait-company-atlas/releases/tag/v2.0.0) · [SHA256SUMS.txt](https://github.com/Mubalshammari/kuwait-company-atlas/releases/download/v2.0.0/SHA256SUMS.txt) · [Source data](web/data/atlas.json) · [ASP.NET Core 10 and SQLite API](server/README.md)
 
 [![Arabic overview with the Kuwait skyline, net profit by quarter and a five-company watchlist](docs/screenshots/v2-overview.webp)](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=ar)
+
+## جولة في أطلس
+
+- [قارن بنك الكويت الوطني وبيت التمويل الكويتي](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=ar&p=m9#compare/nbk/kfh) خلال الأشهر التسعة الأولى من 2026 والفترة المماثلة من 2025. أضف شركة ثالثة أو صدّر المقارنة بصيغة CSV.
+- [افتح موجز الإدارة](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=ar#brief) لترى مساهمة كل شركة في تغيّر الأرباح. تبدأ قائمة المتابعة بالشركات الخمس، ويمكنك تعديلها بالنجمة في [دليل الشركات](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=ar#companies).
+- [تتبّع إشغال الأفنيوز الكويت](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=ar&start=2026-Q1&end=2026-Q2#assets/avenues-kw) بين إفصاحي مارس ويونيو 2026. يعرض أطلس إشغال أربعة أصول وتقدّم خمسة مشاريع للمباني.
+
+تشمل العيّنة البنكين وزين والمباني وطيران الجزيرة. تقتصر أرقام القطاعات على هذه الشركات. تضمّ [مكتبة التقارير](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=ar#reports) 27 إحالة إلى 26 ملفاً، إذ يضمّ عرض المباني للربع الأول من 2026 النتائج المالية وبيانات الإشغال معاً.
 
 ## Try three questions
 
 | Question | Where to look |
 | --- | --- |
-| Which companies contributed the most to the change in earnings? | Star companies in the [directory](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=en#companies), then open the [executive brief](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=en#brief). The chart ranks contributions by absolute change in KWD. |
-| How did two banks perform over the same nine months? | [Compare NBK and KFH](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=en&p=m9#compare/nbk/kfh). Change the period, open either filing, or copy the comparison link. |
+| How did two banks perform over the same nine months? | [Compare NBK and KFH](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=en&p=m9#compare/nbk/kfh). Add a third company, open either filing or export the comparison as CSV. |
+| Which companies contributed most to the change in earnings? | The [executive brief](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=en#brief) ranks companies by absolute change in KWD. All five are on the initial watchlist. Use the stars in the [directory](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=en#companies) to adjust it, then print the brief or save a PDF. |
 | When did occupancy at The Avenues Kuwait return to 98%? | [Compare two disclosures](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=en&start=2026-Q1&end=2026-Q2#assets/avenues-kw). The increase from 97% was one percentage point. See [page 8 of Q1](https://mabanee.com/storage/storagekuwait-archive/investor-presentation-q1-2026-final-906418727.pdf#page=8) and [page 6 of H1](https://www.mabanee.com/storage/storageanalysts-investors-conference/mabanee-investor-presentation-q2-2026---v3-1974881649.pdf#page=6). |
-
-## بالعربي
-
-يعرض أطلس نتائج بيت التمويل الكويتي وبنك الكويت الوطني وزين والمباني وطيران الجزيرة حتى سبتمبر 2026. تقتصر أرقام القطاعات على هذه العينة. اختر شركتين أو ثلاثاً، ثم غيّر الفترة لتقارن نتائجها بالفترة نفسها من السنة الماضية.
-
-- **[موجز الإدارة](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=ar#brief)** يتغيّر حسب الشركات التي تتابعها. يمكنك طباعته أو حفظه بصيغة PDF من المتصفح.
-- **[الأصول والمشاريع](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=ar#assets)** تعرض إشغال أربعة أصول وتقدّم خمسة مشاريع في محفظة المباني. يفتح رابط كل رقم صفحة المصدر.
-- **[مكتبة التقارير](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=ar#reports)** تجمع 27 إفصاحاً وعرضاً للمستثمرين. اختر الشركة والسنة أو ابحث باستخدام Ctrl+K.
 
 ### Comparison and executive brief
 
@@ -37,16 +41,35 @@ Compare results from five Kuwaiti companies, trace an occupancy figure to its or
 
 ## What the numbers mean
 
-The [dated snapshot](web/data/atlas.json) contains the original disclosure URL for each observation. Coverage ends in September 2026. Values are manually curated. The site does not collect live market prices.
+The [report library](https://mubalshammari.github.io/kuwait-company-atlas/web/?lang=en#reports) contains 27 references to 26 documents. Mabanee’s Q1 2026 presentation supplies both financial results and occupancy figures. The [dataset](web/data/atlas.json) records each source URL.
 
-- **Results.** Profit attributable to parent company shareholders is expressed in KWD millions. Cards show cumulative figures. A sector total covers only the selected companies in this dataset. It is an arithmetic sum, with no elimination of cross-holdings.
-- **Quarterly trends.** Standalone amounts are derived by subtracting the preceding cumulative figure. Q4 2025 uses the annual figure less the nine-month comparative. Zain's comparative figures reflect IAS 29 restatements, so differences may diverge from the original quarterly announcements. Jazeera's Q1 amounts use half-year totals less Q2 to retain the precision omitted in its release.
-- **Properties.** Missing aggregate occupancy stays blank. The Bahrain mall expanded during the period. Hotel reporting windows vary. The project completion and opening dates are those reported in the Q3 presentation.
+- **Results.** Cards show cumulative profit attributable to parent company shareholders in KWD millions. Sector totals sum the covered companies only, without eliminating cross-holdings.
+- **Quarterly trends.** Charts subtract the preceding cumulative figure to calculate each quarter. Q4 2025 uses the annual figure less the nine-month comparative. Zain’s comparatives reflect IAS 29 restatements, so derived amounts can differ from earlier announcements.
+- **Occupancy.** A dash marks a missing aggregate and the CSV leaves it blank. The Bahrain mall expanded during the period. Mabanee reported hotel occupancy for Q2 alone in its [June 2025 presentation](https://mabanee.com/storage/storagequarterly-reports/h1-2025_investor-presentation-final-1445202259.pdf#page=7) and for nine months in its [September presentation](https://mabanee.com/storage/storageanalysts-investors-conference/q3-2025_investor-presentation-final_version-%281%29-2046935582.pdf#page=7).
+- **Projects.** Progress and expected opening dates reflect [Mabanee’s Q3 2026 presentation](https://www.mabanee.com/storage/storageanalysts-investors-conference/mabanee-investor-presentation-q3-2026_compressed-%281%29-2041646128.pdf#page=10), regardless of the earnings period selected.
 - **Workspace.** The language and watchlist are local to the browser. Opening a comparison link does not transfer a watchlist. External reports require an internet connection.
+
+## Deployment scope · نطاق الاستخدام
+
+يقرأ الموقع العام بيانات جُمعت يدوياً من الإفصاحات. افتح الملف المحمول في المتصفح دون اتصال، واتصل بالإنترنت لعرض التقارير الأصلية. يتيح الخادم الاختياري قراءة البيانات نفسها عبر واجهة برمجية. قبل الاعتماد المؤسسي، تحتاج الجهة إلى تحديد مسؤولية التحديث والمراجعة، وضبط الوصول، واختبار التشغيل والاستعادة في بيئتها.
+
+Atlas supports historical analysis and demonstrations. The figures are manually curated, with no live market feed. Open the downloaded HTML file in a browser to work offline. An internal deployment would need owners for data updates and review, access controls appropriate to the organization, and monitoring and recovery tests in its environment.
 
 ## Run the project
 
-The [web app](web/) uses HTML, CSS and JavaScript. GitHub Pages serves the checked-in JSON. The optional ASP.NET Core 10 host imports the same data into SQLite and serves the interface and a read-only API. If the API is unavailable, the app explains when it is using the bundled snapshot.
+GitHub Pages serves the [HTML, CSS and JavaScript app](web/) with the checked-in JSON. The optional [ASP.NET Core 10 host](server/README.md) validates the snapshot, imports it into SQLite in one transaction and serves the same interface with a read-only API. If the API request fails, the interface displays a notice and uses the bundled JSON.
+
+### Run the packaged API
+
+Download the [v2.0.0 API package](https://github.com/Mubalshammari/kuwait-company-atlas/releases/download/v2.0.0/Kuwait-Company-Atlas-2-API.zip) and extract the entire ZIP. With the ASP.NET Core 10 runtime installed, run this command from the folder containing `Atlas.Api.dll`.
+
+```sh
+dotnet Atlas.Api.dll --urls http://127.0.0.1:5080
+```
+
+Open the [dashboard](http://127.0.0.1:5080/) or [check the API](http://127.0.0.1:5080/api/v1/health). The server needs write access to its `App_Data` folder for SQLite.
+
+### Run from source
 
 | Edition | Command from the repository root |
 | --- | --- |
@@ -54,10 +77,8 @@ The [web app](web/) uses HTML, CSS and JavaScript. GitHub Pages serves the check
 | Web app with API | `dotnet run --project server/Atlas.Api -- --urls http://127.0.0.1:5080` then open [the app](http://127.0.0.1:5080/) or [the comparison endpoint](http://127.0.0.1:5080/api/v1/compare?ids=nbk,kfh&period=m9) |
 | Portable HTML | `node scripts/offline.mjs` with Node 22 or later creates `dist/Kuwait-Company-Atlas-2.html` with embedded data, fonts and images. |
 
-Run `dotnet test server/Atlas.slnx -c Release` for the API. For [browser tests](tests/README.md), run `npm ci`, `npx playwright install chromium --only-shell`, then `npm test`. Checks cover deep links, missing values, local preferences, Arabic and English layouts, printing, keyboard controls and CSV output.
+Run `dotnet test server/Atlas.slnx -c Release` for the API. For [browser tests](tests/README.md), run `npm ci`, `npx playwright install chromium --only-shell`, then `npm test`. [Automated checks](https://github.com/Mubalshammari/kuwait-company-atlas/actions/workflows/atlas-checks.yml) cover deep links, missing values, local preferences, Arabic and English layouts, printing, keyboard controls and CSV output.
 
-## Original dashboard and credits
-
-[The Avenues dashboard](https://mubalshammari.github.io/kuwait-company-atlas/classic.html?lang=ar) remains available. Shared 1.x comparison links still open it. The [Windows and macOS 1.1 downloads](CLASSIC.md) package that original dashboard. Use the web or portable edition for 2.0.
+## Credits
 
 Built by [Mubarak Alshammari](https://github.com/Mubalshammari) as an independent project. [Photo credit](web/assets/PHOTO-CREDIT.md) · [Company marks](web/assets/brands/sources.txt) · [Illustrations](docs/illustrations.md) · [Lucide icons](web/assets/Lucide-LICENSE.txt) · [Font licenses](web/assets/fonts)

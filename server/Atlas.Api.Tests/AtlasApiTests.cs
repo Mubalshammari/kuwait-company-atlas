@@ -130,14 +130,65 @@ public sealed class AtlasApiTests : IAsyncLifetime
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
 
-    [Fact]
-    public async Task RefreshIsAtomicAndSupportsNonPositiveBaselines()
+    [Theory]
+    [InlineData("nbk")]
+    [InlineData("kfh")]
+    [InlineData("mabanee")]
+    [InlineData("missing-quarter")]
+    [InlineData("misdated-quarter")]
+    [InlineData("one-reading")]
+    public async Task ImportRejectsIncompleteViewsAndKeepsTheLastSnapshot(string missing)
+    {
+        var original = await Get("atlas");
+        var next = JsonNode.Parse(original.GetRawText())!;
+        var periods = next["periods"]!.AsArray();
+        var assets = next["assets"]!.AsArray();
+        switch (missing)
+        {
+            case "missing-quarter":
+                // Even matching series lengths cannot supply the Q3 2026 report.
+                periods.RemoveAt(6);
+                foreach (var asset in assets)
+                {
+                    asset!["occupancy"]!.AsArray().RemoveAt(6);
+                    asset["pages"]!.AsArray().RemoveAt(6);
+                }
+                break;
+            case "misdated-quarter":
+                periods[6]!["date"] = "2026-12-31";
+                break;
+            case "one-reading":
+                var series = assets[0]!["occupancy"]!.AsArray();
+                for (var i = 0; i < series.Count - 1; i++) series[i] = null;
+                break;
+            default:
+                var companies = next["companies"]!.AsArray();
+                companies.Remove(companies.Single(c => c!["id"]!.GetValue<string>() == missing));
+                break;
+        }
+        var path = Path.ChangeExtension(database, ".json");
+        try
+        {
+            await File.WriteAllTextAsync(path, next.ToJsonString());
+            Assert.Throws<InvalidDataException>(() => new AtlasStore(database).Import(path));
+            Assert.True(JsonElement.DeepEquals(original, await Get("atlas")));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task RefreshIsAtomicAndSupportsNonPositiveBaselines(int baseline)
     {
         var next = await http.GetFromJsonAsync<JsonObject>("/data/atlas.json");
         var companies = next!["companies"]!.AsArray();
         var nbk = companies.Single(c => c!["id"]!.GetValue<string>() == "nbk");
         nbk!["ticker"] = "NATIONAL";
-        nbk["profits"]!["h1"]!["previous"] = 0;
+        nbk["profits"]!["h1"]!["previous"] = baseline;
         var store = new AtlasStore(database);
         var path = Path.ChangeExtension(database, ".json");
         try
@@ -145,7 +196,10 @@ public sealed class AtlasApiTests : IAsyncLifetime
             await File.WriteAllTextAsync(path, next.ToJsonString());
             store.Import(path);
             var result = await Get("compare?ids=NATIONAL,kfh&period=h1");
-            Assert.Equal(JsonValueKind.Null, result.GetProperty("companies")[0].GetProperty("yoyPercent").ValueKind);
+            var row = result.GetProperty("companies")[0];
+            Assert.Equal(baseline, row.GetProperty("previous").GetInt32());
+            Assert.Equal(row.GetProperty("current").GetDecimal() - baseline, row.GetProperty("change").GetDecimal());
+            Assert.Equal(JsonValueKind.Null, row.GetProperty("yoyPercent").ValueKind);
 
             // A repeated ID fails during the replacement transaction.
             companies.Add(nbk.DeepClone());

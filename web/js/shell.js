@@ -112,7 +112,9 @@ const star = (c) =>
   icoBtn(
     'star:' + c.id,
     'star',
-    watch.has(c.id) ? t('إزالة من المتابعة', 'Unfollow') : t('إضافة للمتابعة', 'Follow'),
+    watch.has(c.id)
+      ? t(`إزالة ${esc(c.ar)} من المتابعة`, `Unfollow ${esc(c.en)}`)
+      : t(`متابعة ${esc(c.ar)}`, `Follow ${esc(c.en)}`),
     'icon-btn star ' + (watch.has(c.id) ? 'selected' : ''),
     19
   );
@@ -138,21 +140,21 @@ function sidebar() {
   const renderItem = ([k, ic, title]) =>
     `<a class="nav-item ${active === k ? 'active' : ''}" ${active === k ? 'aria-current="page"' : ''} href="#${k}" title="${title}">${icon(ic, 20)}<span>${title}</span>${k === 'watch' ? `<i>${watch.size}</i>` : ''}</a>`;
   return `<div class="scrim" data-do="menu"></div>
-  <aside class="sidebar" aria-label="${t('القائمة الرئيسية', 'Main menu')}">
+  <aside id="sidebar" class="sidebar" aria-label="${t('القائمة الرئيسية', 'Main menu')}">
     ${icoBtn('menu:close', 'x', t('إغلاق القائمة', 'Close menu'), 'close-menu icon-btn')}
-    <a class="brand" href="#home"><img src="assets/mark.svg" alt="" width="46" height="46"><span><b>${t('أطلس', 'ATLAS')}</b><em>KUWAIT COMPANY ATLAS</em></span></a>
+    <a class="brand" href="#home" aria-label="${t('أطلس الشركات الكويتية', 'Kuwait Company Atlas')}"><img src="assets/mark.svg" alt="" width="46" height="46"><span><b>${t('أطلس', 'ATLAS')}</b><em>KUWAIT COMPANY ATLAS</em></span></a>
     <nav><h4>${t('الاستكشاف', 'Explore')}</h4>${navItems().slice(0, 4).map(renderItem).join('')}
     <h4>${t('أدوات التحليل', 'Analysis')}</h4>${navItems().slice(4).map(renderItem).join('')}</nav>
     <div class="side-end">
     <div class="contours" aria-hidden="true"><svg viewBox="0 0 240 130" preserveAspectRatio="none">${Array.from({ length: 24 }, (_, i) => `<path d="M-20 ${40 + i * 5} C60 ${10 + i * 7} 120 ${182 - i * 4} 260 ${i * 6 - 8}"/>`).join('')}</svg></div>
-    ${action('about', icon('info', 19) + `<span>${t('عن أطلس', 'About Atlas')}</span><i>V2.0</i>`, 'nav-item about', `title="${t('عن أطلس', 'About Atlas')}"`)}
+    ${action('about', icon('info', 19) + `<span>${t('عن أطلس', 'About Atlas')}</span><i dir="ltr">${version}</i>`, 'nav-item about', `title="${t('عن أطلس', 'About Atlas')}"`)}
     ${action('profile', `<span class="avatar">${icon('layout-dashboard', 19)}</span><span>${t('مساحة العمل', 'Workspace')}<small>${t('محفوظة على الجهاز', 'Saved on device')}</small></span>${icon('chevrons-up-down', 16)}`, 'profile', `aria-label="${t('مساحة العمل', 'Workspace')}"`)}
     </div>
   </aside>`;
 }
 function header() {
   return `<header class="top"><div>
-    ${icoBtn('menu', 'menu', t('القائمة', 'Navigation'), 'icon-btn menu')}
+    ${action('menu', icon('menu', 20), 'icon-btn menu', `aria-label="${t('القائمة', 'Navigation')}" aria-controls="sidebar" aria-expanded="false"`)}
     <a href="#home" class="small-brand"><img width="27" height="29" alt="" src="assets/mark.svg">${t('أطلس', 'ATLAS')}</a>
     <button class="search-start" data-do="search" aria-label="${t('البحث', 'Search')}">${icon('search', 19)}<span>${t('ابحث عن شركة أو أصل أو تقرير…', 'Search companies, assets or reports…')}</span><kbd dir="ltr">Ctrl &nbsp;K</kbd></button>
     <div class="top-tools">
